@@ -15,7 +15,7 @@ App/ の UI 配線を実機で確認するためのハーネス。CLAUDE.md「De
   build                 scripts/build-app.sh で最終バンドルを作る
   launch [--project P]  最終バンドルを起動し、ウィンドウを既定の大きさに整える
   activate              アプリを前面に出し、実際に前面になったことを確認する
-  texts                 全ウィンドウの AX 要素を role と4種の文言属性付きで1要素1行に出す
+  texts [--window T]    全ウィンドウの AX 要素を role と4種の文言属性付きで1要素1行に出す
   find <文字列> [--exact] [--role AXRole]
                         AX の文言に最初に一致する要素の "x y w h" を出す (既定は部分一致)
   click <x> <y>         activate 後、座標上のアプリを確認して実 HID クリックを送る
@@ -53,6 +53,9 @@ UserDefaults は bundle id の domain に入るので、worktree ごとに分か
 session は env -u TMUX tmux -L <名前> list-sessions で観測する。
 
 検索対象: AXTitle / AXValue / AXDescription / AXAttributedDescription。
+texts / find / click-text / right-click-text / expect は --window <タイトルの一部> で1つのウィンドウに
+絞れる (一致が1つでなければ失敗する)。click-text / right-click-text は、そのウィンドウを手前に出してから
+クリックする。指定しなければ全ウィンドウを探し、最初の一致を使う。
 texts の各文言は引用符付きで、改行などはエスケープして出す。
 
 **必ず最終バンドル (scripts/build-app.sh の出力) を対象にすること。** probe ビルドで
@@ -81,22 +84,36 @@ app_activate() {
 }
 
 app_texts() {
-  swift "$SCRIPT_DIR/ui-ax.swift" "$APP_NAME" list
+  swift "$SCRIPT_DIR/ui-ax.swift" "$APP_NAME" list "$@"
 }
 
 app_find() {
   swift "$SCRIPT_DIR/ui-ax.swift" "$APP_NAME" find "$@"
 }
 
+# 背後のウィンドウへの最初のクリックはアクティブ化に消費されるので、--window があれば先に手前へ出す。
+# アプリが前面でないうちに並びを変えると前面化で戻りうるため、activate を先に通す。
+app_find_for_click() {
+  local arg
+  for arg in "$@"; do
+    if [ "$arg" = "--window" ]; then
+      app_activate || return 1
+      app_find "$@" --raise
+      return
+    fi
+  done
+  app_find "$@"
+}
+
 app_click_text() {
   local geom
-  geom=$(app_find "$@") || return 1
+  geom=$(app_find_for_click "$@") || return 1
   app_click "$(echo "$geom" | awk '{print $1 + int($3 / 2)}')" "$(echo "$geom" | awk '{print $2 + int($4 / 2)}')"
 }
 
 app_right_click_text() {
   local geom
-  geom=$(app_find "$@") || return 1
+  geom=$(app_find_for_click "$@") || return 1
   app_click "$(echo "$geom" | awk '{print $1 + int($3 / 2)}')" "$(echo "$geom" | awk '{print $2 + int($4 / 2)}')" --right
 }
 
@@ -457,7 +474,7 @@ case "$command" in
     fi
     ;;
   activate) app_activate ;;
-  texts) app_texts ;;
+  texts) app_texts "$@" ;;
   find)
     [ $# -ge 1 ] || die "find には検索する文字列が必要です"
     app_find "$@"

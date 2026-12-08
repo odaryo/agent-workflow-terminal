@@ -3,6 +3,10 @@ import GhosttyRenderer
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+  func applicationWillFinishLaunching(_ notification: Notification) {
+    NSWindow.allowsAutomaticWindowTabbing = false
+  }
+
   func applicationDidFinishLaunching(_ notification: Notification) {
     NSApp.setActivationPolicy(.regular)
     NSApp.activate(ignoringOtherApps: true)
@@ -21,7 +25,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   /// SwiftUI の `restorationBehavior(.disabled)` は macOS 15 からで、対象の 14 では使えない。
-  /// 位置とサイズは frame の autosave (`NSWindow Frame <id>`) が覚えるので失われない。
   func applicationShouldSaveApplicationState(_ app: NSApplication) -> Bool {
     false
   }

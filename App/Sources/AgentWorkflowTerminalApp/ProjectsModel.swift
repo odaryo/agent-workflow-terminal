@@ -29,6 +29,7 @@ final class ProjectsModel: ObservableObject {
 
   /// Overview の行と通知の deep link が共用する移動。
   let navigator = AppNavigator()
+  let projectViewLeases = ProjectViewLeaseStore()
   let shortcuts = ShortcutSettingsStore()
   /// `nil` は通知を出さない起動 (bundle の外)。
   let notifier: PaneNotifier?
@@ -56,25 +57,8 @@ final class ProjectsModel: ObservableObject {
         fileURL: ProjectRegistryStore.defaultFileURL(applicationSupportDirectory: $0))
     }
     notifier = PaneNotifier.make(navigator: navigator)
+    navigator.projectWindows.projects = self
     notifier?.attach(self)
-  }
-
-  var selectedModel: AppModel? {
-    guard let selection = registry.selection, case .available(let model) = slots[selection]
-    else { return nil }
-    return model
-  }
-
-  var selectedProject: RegisteredProject? {
-    registry.selection.flatMap(registry.project)
-  }
-
-  /// 登録済みで到達可能な全 Project のモデル。後続の Overview / 通知はここから worktree 一覧を引く。
-  var availableModels: [AppModel] {
-    registry.projects.compactMap { project in
-      guard case .available(let model) = slots[project.commonDirectory] else { return nil }
-      return model
-    }
   }
 
   /// すぐ返る。`AppModel.run()` と同じく view の `.task` の寿命に乗せない (Issue #238)。
@@ -209,12 +193,9 @@ final class ProjectsModel: ObservableObject {
     }
     registry.reselect(selectable: isSelectable)
     save()
-  }
-
-  func select(_ commonDirectory: WorktreeIdentity) {
-    guard isSelectable(commonDirectory) else { return }
-    registry.select(commonDirectory)
-    save()
+    if didLoad {
+      navigator.projectWindows.reconcile()
+    }
   }
 
   func agentCommand(for project: WorktreeIdentity) -> String? {
@@ -262,9 +243,11 @@ final class ProjectsModel: ObservableObject {
       model.stop()
     }
     slots[commonDirectory] = nil
-    registry.unregister(commonDirectory)
-    registry.reselect(selectable: isSelectable)
-    save()
+    var updated = registry
+    updated.unregister(commonDirectory)
+    updated.reselect(selectable: isSelectable)
+    updateWindowRegistry(updated)
+    navigator.projectWindows.reconcile()
   }
 
   /// 確認に出す session と保存データを済ませてからダイアログを出す。結果が揃う前に出すと、
@@ -423,6 +406,16 @@ final class ProjectsModel: ObservableObject {
     let model = AppModel(project: project, dependencies: dependencies, notifier: notifier)
     model.run()
     return .available(model)
+  }
+
+  func updateWindowRegistry(_ updated: ProjectRegistry) {
+    guard registry != updated else { return }
+    let removed = Set(registry.windows.map(\.id)).subtracting(updated.windows.map(\.id))
+    registry = updated
+    for id in removed {
+      navigator.projectWindows.removePreferences(for: id)
+    }
+    save()
   }
 
   private func save() {

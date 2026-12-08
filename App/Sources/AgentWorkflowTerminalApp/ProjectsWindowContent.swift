@@ -4,7 +4,7 @@ import TerminalCore
 
 struct ProjectsWindowContent: View {
   @ObservedObject var projects: ProjectsModel
-  @Environment(\.openWindow) private var openWindow
+  let windowID: ProjectWindowID
   @AppStorage(OverviewSidebarPreferences.isOpenKey) private var isSidebarOpen =
     OverviewSidebarPreferences.defaultIsOpen
   @AppStorage(OverviewSidebarPreferences.widthKey) private var sidebarWidth =
@@ -29,13 +29,12 @@ struct ProjectsWindowContent: View {
     }
     .modifier(OverviewToolbarBand())
     .background {
-      if let model = projects.selectedModel {
+      if let model = projects.selectedModel(in: windowID) {
         ProjectWindowExpansion(model: model, extraWidth: sidebarOccupiedWidth)
       } else {
         WindowExpansion(size: NSSize(width: 480 + sidebarOccupiedWidth, height: 320))
       }
     }
-    .background { MainWindowCapture(navigator: projects.navigator) }
     .confirmationDialog(
       projects.pendingUnregister?.title(in: projects.registry) ?? "",
       isPresented: Binding(
@@ -55,9 +54,6 @@ struct ProjectsWindowContent: View {
     .sheet(item: $pendingAgentCommand) { item in
       ProjectAgentCommandSheet(project: item.project, projects: projects)
     }
-    .task { projects.start() }
-    .onAppear { projects.navigator.openWindow = openWindow }
-    .onAppear { projects.startGlobalHotKey() }
   }
 
   private var mainColumn: some View {
@@ -72,7 +68,7 @@ struct ProjectsWindowContent: View {
 
   private var sidebar: some View {
     HStack(spacing: 0) {
-      OverviewView(projects: projects, navigator: projects.navigator) {
+      OverviewView(projects: projects, navigator: projects.navigator, windowID: windowID) {
         pendingAgentCommand = AgentCommandSheetItem(project: $0)
       }
       .frame(width: CGFloat(OverviewSidebarPreferences.clamped(sidebarWidth)))
@@ -91,12 +87,9 @@ struct ProjectsWindowContent: View {
     if !projects.didLoad {
       ProgressView("登録済みの Project を読み込んでいます")
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    } else if let model = projects.selectedModel {
-      // 選択中の Project の view だけを置く。`.id` で Project ごとに別の view にするので、
-      // 切り替えると前の Project の端末は `dismantleNSView` で破棄され、tmux client が detach する
-      // (session は残る)。セッションのように opacity で重ねると前の Project の client が attach した
-      // まま残り、戻ったときに同じ session へ2つ目の client が attach する。
-      ProjectView(
+    } else if let model = projects.selectedModel(in: windowID) {
+      ProjectViewSlot(
+        store: projects.projectViewLeases,
         model: model,
         masksProjectName: projects.registry.project(model.project.commonDirectory)?.masksName
           ?? false
@@ -131,33 +124,6 @@ private struct OverviewToolbarBand: ViewModifier {
       .clipped()
       .toolbarBackground(Color(nsColor: .windowBackgroundColor), for: .windowToolbar)
       .toolbarBackground(.visible, for: .windowToolbar)
-  }
-}
-
-/// `NSWindow` を `AppNavigator` に渡す。SwiftUI にはメイン window が開いているかを問い合わせる
-/// 手段が無い。
-private struct MainWindowCapture: NSViewRepresentable {
-  let navigator: AppNavigator
-
-  func makeNSView(context: Context) -> CaptureView { CaptureView() }
-
-  func updateNSView(_ view: CaptureView, context: Context) {
-    view.navigator = navigator
-    view.capture()
-  }
-
-  @MainActor
-  final class CaptureView: NSView {
-    weak var navigator: AppNavigator?
-
-    override func viewDidMoveToWindow() {
-      super.viewDidMoveToWindow()
-      capture()
-    }
-
-    func capture() {
-      if let window { navigator?.mainWindow = window }
-    }
   }
 }
 

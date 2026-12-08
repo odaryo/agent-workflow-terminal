@@ -108,18 +108,8 @@ private func makeGhosttyRuntimeConfiguration() -> ghostty_runtime_config_s {
       switch action.tag {
       case GHOSTTY_ACTION_SET_TITLE:
         accepted = true
-        if target.tag == GHOSTTY_TARGET_SURFACE,
-          let surface = target.target.surface,
-          let surfaceID = GhosttySurfaceIdentities.shared.id(forAddress: UInt(bitPattern: surface)),
-          let title = action.action.set_title.title
-        {
-          pendingAction = .setTitle(
-            surfaceID: surfaceID,
-            title: String(cString: title)
-          )
-        } else {
-          pendingAction = nil
-        }
+        // 端末の title で上書きすると、伏せた Project 名が Window メニューに出る (設計書 §5.5)。
+        pendingAction = nil
       case GHOSTTY_ACTION_MOUSE_OVER_LINK:
         accepted = true
         pendingAction = .setLinkCursor(action.action.mouse_over_link.len > 0)
@@ -499,8 +489,6 @@ private final class GhosttyRuntime {
 
   fileprivate static func handleAction(_ action: PendingGhosttyAction) {
     switch action {
-    case .setTitle(let surfaceID, let title):
-      GhosttySurfaceRegistry.shared.view(for: surfaceID)?.window?.title = title
     case .childExited(let surfaceID):
       // Why not action を信用する: action は表示用の通知であり、届いた時点の surface の状態を
       // 保証しない。受け側で ghostty_surface_process_exited を読み直す。
@@ -515,7 +503,6 @@ private final class GhosttyRuntime {
 }
 
 private enum PendingGhosttyAction: Sendable {
-  case setTitle(surfaceID: GhosttySurfaceID, title: String)
   case childExited(surfaceID: GhosttySurfaceID)
   case setLinkCursor(Bool)
   case openURL(String)

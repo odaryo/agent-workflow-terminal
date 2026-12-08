@@ -11,8 +11,40 @@ final class AppNavigator: ObservableObject {
   /// `openWindow` は View の environment からしか取れないので、window の root view が入れる。
   /// 通知を開いた経路 (`UNUserNotificationCenterDelegate`) には View が無い。
   var openWindow: OpenWindowAction?
-  /// メイン window が閉じているかの判定用。`openWindow(id:)` は開いているかを返さない。
-  weak var mainWindow: NSWindow?
+  let projectWindows = ProjectWindowLedger()
+
+  private var mainWindowID: ProjectWindowID? {
+    guard let projects = projectWindows.projects else { return nil }
+    return projects.didLoad ? projects.lastUsedWindowID : .pending
+  }
+
+  private var mainWindow: NSWindow? {
+    guard let id = mainWindowID else { return nil }
+    return projectWindows.window(for: id)
+  }
+
+  private func openLastUsedWindow(using action: OpenWindowAction? = nil) {
+    guard let id = mainWindowID else { return }
+    (action ?? openWindow)?(id: ProjectWindowLedger.sceneID, value: id)
+  }
+
+  func presentLastUsedWindow() {
+    guard let id = mainWindowID else { return }
+    presentProjectWindow(id)
+  }
+
+  func presentProjectWindow(_ id: ProjectWindowID) {
+    NSApp.unhideWithoutActivation()
+    if let window = projectWindows.window(for: id) {
+      if window.isMiniaturized {
+        window.deminiaturize(nil)
+      }
+      window.makeKeyAndOrderFront(nil)
+    } else {
+      openWindow?(id: ProjectWindowLedger.sceneID, value: id)
+    }
+    NSApp.activate()
+  }
 
   var isMainWindowOpen: Bool {
     guard let mainWindow else { return false }
@@ -39,7 +71,7 @@ final class AppNavigator: ObservableObject {
       mainWindow?.deminiaturize(nil)
     }
     if !isMainWindowOpen {
-      openWindow?(id: "main")
+      openLastUsedWindow()
     }
     mainWindow?.makeKeyAndOrderFront(nil)
     // 他のアプリが前面にいると activate() では拒まれることがある。
@@ -74,8 +106,6 @@ final class AppNavigator: ObservableObject {
     if let pane, let error = await model.paneObservations.reveal(pane) {
       failure = PaneRevealFailure(pane: pane, error: error)
     }
-    openWindow?(id: "main")
-    NSApp.activate()
     model.paneObservations.requestTerminalFocus()
     return failure
   }
@@ -87,8 +117,7 @@ final class AppNavigator: ObservableObject {
 
   func showOverviewSidebar(defaults: UserDefaults = .standard) {
     defaults.set(true, forKey: OverviewSidebarPreferences.isOpenKey)
-    openWindow?(id: "main")
-    NSApp.activate()
+    presentLastUsedWindow()
   }
 
   /// メイン window が閉じていれば開いて、サイドバーを開いた状態にする。
@@ -103,7 +132,7 @@ final class AppNavigator: ObservableObject {
     } else {
       defaults.set(true, forKey: OverviewSidebarPreferences.isOpenKey)
     }
-    openWindow(id: "main")
+    openLastUsedWindow(using: openWindow)
     NSApp.activate()
   }
 }

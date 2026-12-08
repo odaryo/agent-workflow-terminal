@@ -139,6 +139,7 @@ struct OverviewProjectMenu: View {
   @ObservedObject var model: AppModel
   let selectProject: () -> Void
   let agentCommand: () -> String?
+  @ObservedObject var projects: ProjectsModel
   let onSetAgentCommand: (RegisteredProject) -> Void
   let requestUnregister: (WorktreeIdentity) async -> Void
 
@@ -173,6 +174,7 @@ struct OverviewProjectMenu: View {
       }
     }
     .disabled(model.inactiveWorktrees.isEmpty)
+    OverviewProjectWindowMenu(projects: projects, project: model.project.commonDirectory)
     Button("Agent 起動コマンド…") {
       selectProject()
       onSetAgentCommand(model.project)
@@ -190,5 +192,26 @@ struct OverviewProjectMenu: View {
     case .unreachable: return "\(name) (到達不能)"
     case .observationFailed: return "\(name) (観測失敗)"
     }
+  }
+}
+
+private struct OverviewProjectWindowMenu: View {
+  @ObservedObject var projects: ProjectsModel
+  let project: WorktreeIdentity
+
+  var body: some View {
+    let destinations = projects.mergeDestinations(for: project)
+    Button("新規ウィンドウに切り出す") {
+      projects.detachProject(project)
+    }
+    .disabled(!projects.canDetachProject(project))
+    Menu("既存のウィンドウに結合") {
+      ForEach(destinations, id: \.self) { id in
+        Button(projects.windowTitle(in: id)) {
+          projects.mergeProject(project, into: id)
+        }
+      }
+    }
+    .disabled(destinations.isEmpty)
   }
 }

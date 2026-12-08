@@ -20,10 +20,11 @@ struct OverviewMenuItem: View {
 struct OverviewView: View {
   @ObservedObject var projects: ProjectsModel
   @ObservedObject var navigator: AppNavigator
+  let windowID: ProjectWindowID
   let onSetAgentCommand: (RegisteredProject) -> Void
-  @Environment(\.openWindow) private var openWindow
 
   var body: some View {
+    let models = projects.availableModels(in: windowID)
     VStack(spacing: 0) {
       if let notice = navigator.overviewNotice {
         WarningBar(text: notice) { navigator.overviewNotice = nil }
@@ -41,23 +42,24 @@ struct OverviewView: View {
         .help("Project を追加")
       }
       .padding(8)
-      if projects.availableModels.isEmpty {
+      if models.isEmpty {
         ContentUnavailableView(
           "表示できる Project がありません", systemImage: "rectangle.stack",
           description: Text("到達できる Project が登録されると、その Agent pane をここに並べます。"))
       } else {
         List {
-          ForEach(projects.availableModels, id: \.project.commonDirectory) { model in
+          ForEach(models, id: \.project.commonDirectory) { model in
             OverviewProjectSection(
               model: model, store: model.paneObservations, mainPanes: model.mainPanes,
               presentedName: projects.registry.project(model.project.commonDirectory)?.presentedName
                 ?? model.project.displayName,
-              isSelectedProject: projects.registry.selection == model.project.commonDirectory,
+              isSelectedProject: projects.registry.window(windowID)?.selection
+                == model.project.commonDirectory,
               selectProject: { projects.select(model.project.commonDirectory) },
               agentCommand: {
                 projects.agentCommand(for: model.project.commonDirectory)
               },
-              onSetAgentCommand: onSetAgentCommand,
+              projects: projects, onSetAgentCommand: onSetAgentCommand,
               requestUnregister: { await projects.requestUnregister($0) },
               reveal: { session, pane in
                 Task { await reveal(model, session: session, pane: pane) }
@@ -69,7 +71,6 @@ struct OverviewView: View {
       }
     }
     .background(.windowBackground)
-    .onAppear { navigator.openWindow = openWindow }
   }
 
   /// §13 の行の選択。
@@ -98,6 +99,7 @@ private struct OverviewProjectSection: View {
   let isSelectedProject: Bool
   let selectProject: () -> Void
   let agentCommand: () -> String?
+  let projects: ProjectsModel
   let onSetAgentCommand: (RegisteredProject) -> Void
   let requestUnregister: (WorktreeIdentity) async -> Void
   let reveal: (TerminalSessionKey, PaneID?) -> Void
@@ -145,7 +147,7 @@ private struct OverviewProjectSection: View {
       .contextMenu {
         OverviewProjectMenu(
           model: model, selectProject: selectProject, agentCommand: agentCommand,
-          onSetAgentCommand: onSetAgentCommand,
+          projects: projects, onSetAgentCommand: onSetAgentCommand,
           requestUnregister: requestUnregister)
       }
       if isExpanded.wrappedValue {

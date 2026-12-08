@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 @MainActor
@@ -70,8 +69,7 @@ struct ProjectSettingsView: View {
                 Button("登録を解除") {
                   Task {
                     await projects.requestUnregister(project.commonDirectory)
-                    projects.navigator.openWindow?(id: "main")
-                    NSApp.activate()
+                    projects.navigator.presentLastUsedWindow()
                   }
                 }
               }

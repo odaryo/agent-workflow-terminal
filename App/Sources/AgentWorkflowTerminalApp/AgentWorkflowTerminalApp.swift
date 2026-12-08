@@ -14,16 +14,16 @@ struct AgentWorkflowTerminalApp: App {
   }
 
   var body: some Scene {
-    // `WindowGroup` にしない。複製された window は同じ `AppModel` を共有するため、開いている
-    // セッションごとに `GhosttySurfaceView` が二重に生成され、同一 tmux session へ 2 client が
-    // attach する。tmux は最小の client に合わせるので、小さい方が既存の表示を縮める。
-    // main window は1枚で選択中の1 Project を表示する (設計書 §25)。
-    Window("Agent Workflow Terminal", id: "main") {
-      ProjectsWindowContent(projects: projects)
+    // 同じ tmux session に2 client がつくと、小さい方の表示幅に縮む。
+    // Project の所属と端末の view をそれぞれ1つに限って避ける (設計書 §5.5)。
+    WindowGroup(id: ProjectWindowLedger.sceneID, for: ProjectWindowID.self) { $id in
+      ProjectWindowRoot(projects: projects, id: $id)
         .modifier(HiddenWindowTitle())
         .background { ToolbarDisplayModeLock() }
         // Drawer の下限は preference では root へ届かず、WindowExpansion で保持する (#477 計測)。
         .frame(minWidth: 480, minHeight: 320)
+    } defaultValue: {
+      projects.didLoad ? projects.visibleProjectWindows.first?.id ?? .initial : .pending
     }
     .windowResizability(.contentMinSize)
     .windowToolbarStyle(.unifiedCompact)
@@ -36,7 +36,7 @@ struct AgentWorkflowTerminalApp: App {
       CommandGroup(after: .toolbar) {
         OverviewMenuItem(navigator: projects.navigator, shortcuts: projects.shortcuts)
       }
-      // `Window` だけで File メニューごと消えることは計測済みで、この行は多重防御。
+      // 標準の新規ウィンドウでは所属 Project を割り当てられない (設計書 §5.5)。
       CommandGroup(replacing: .newItem) {}
       // File メニューが消えると ⌘W も巻き添えになる。このアプリは
       // `applicationShouldTerminateAfterLastWindowClosed` が `true` なので、⌘W は終了導線でも

@@ -49,6 +49,21 @@ struct ProjectWindowPersistenceTests {
     #expect(windows.last?["selection"] == nil)
   }
 
+  @Test("使ったウィンドウだけが先頭へ移り、initial が先頭でも分け方を保存して復元する")
+  func roundTripsSplitAfterUsingInitialWindow() throws {
+    var registry = ProjectRegistry()
+    for name in ["alpha", "beta", "gamma"] {
+      registry.register(try project(name))
+    }
+    registry.detachProject(try project("beta").commonDirectory, to: second) { _ in true }
+    registry.detachProject(try project("gamma").commonDirectory, to: third) { _ in true }
+
+    registry.useWindow(.initial)
+
+    #expect(registry.windows.map(\.id) == [.initial, third, second])
+    #expect(ProjectRegistry(restoring: PersistedProjectRegistry(registry)) == registry)
+  }
+
   @Test("initial だけなら windows キーを省く")
   func omitsInitialWindow() throws {
     let alpha = try project("alpha")

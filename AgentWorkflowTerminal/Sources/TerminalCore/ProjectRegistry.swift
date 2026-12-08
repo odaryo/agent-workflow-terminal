@@ -47,6 +47,8 @@ public struct ProjectWindow: Sendable, Hashable, Identifiable {
 public struct ProjectRegistry: Sendable, Hashable {
   /// ユーザーが並べ替えた順 (設計書 §13)。
   public private(set) var projects: [RegisteredProject] = []
+  /// 最後に使った順 (先頭が最後に使ったもの) で、画面の並び順ではない。空にならない。到達できない Project
+  /// だけのウィンドウも含むので、画面に出すものは `visibleWindows(selectable:)` で得る。
   public private(set) var windows: [ProjectWindow] = [ProjectWindow(id: .initial, selection: nil)]
   private var memberships: [WorktreeIdentity: ProjectWindowID] = [:]
 

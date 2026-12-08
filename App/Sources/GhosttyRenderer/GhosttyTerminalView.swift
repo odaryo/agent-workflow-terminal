@@ -557,6 +557,11 @@ private enum GhosttyRendererError: LocalizedError {
 
 @MainActor
 public final class GhosttySurfaceView: NSView, TerminalRenderer {
+  private static let windowKeyNotifications = [
+    NSWindow.didBecomeKeyNotification,
+    NSWindow.didResignKeyNotification,
+  ]
+
   private(set) var surface: ghostty_surface_t?
   private(set) var surfaceID: GhosttySurfaceID?
 
@@ -633,13 +638,35 @@ public final class GhosttySurfaceView: NSView, TerminalRenderer {
   }
 
   public func shutdown() {
+    removeWindowKeyObservers()
     send(.shutdown)
     GhosttySurfaceRegistry.shared.unregister(self)
   }
 
   override public func viewDidMoveToWindow() {
     super.viewDidMoveToWindow()
+    removeWindowKeyObservers()
+    guard lifecycle.state != .stopped else { return }
+    if let window {
+      // block 形式の購読を deinit で解除するための isolated deinit は CI の Swift 6.1.2 で使えない。
+      for name in Self.windowKeyNotifications {
+        NotificationCenter.default.addObserver(
+          self, selector: #selector(windowKeyStatusDidChange(_:)), name: name, object: window
+        )
+      }
+    }
+    updateSurfaceFocus()
     environmentMayHaveChanged()
+  }
+
+  private func removeWindowKeyObservers() {
+    for name in Self.windowKeyNotifications {
+      NotificationCenter.default.removeObserver(self, name: name, object: nil)
+    }
+  }
+
+  @objc private func windowKeyStatusDidChange(_ notification: Notification) {
+    updateSurfaceFocus()
   }
 
   func environmentMayHaveChanged() {
@@ -738,14 +765,23 @@ public final class GhosttySurfaceView: NSView, TerminalRenderer {
 
   override public func becomeFirstResponder() -> Bool {
     let accepted = super.becomeFirstResponder()
-    if let surface { ghostty_surface_set_focus(surface, true) }
+    if accepted { updateSurfaceFocus() }
     return accepted
   }
 
   override public func resignFirstResponder() -> Bool {
     let accepted = super.resignFirstResponder()
-    if let surface { ghostty_surface_set_focus(surface, false) }
+    // super が受け入れた直後も AppKit の firstResponder はまだ自分を指す。
+    if accepted { updateSurfaceFocus(isResigningFirstResponder: true) }
     return accepted
+  }
+
+  private func updateSurfaceFocus(isResigningFirstResponder: Bool = false) {
+    guard let surface else { return }
+    let focused =
+      window?.isKeyWindow == true && window?.firstResponder === self
+      && !isResigningFirstResponder
+    ghostty_surface_set_focus(surface, focused)
   }
 
   /// 状態機械への入口はここ1つだけにする。個々の呼び出し側で通知を足して回ると、後から
@@ -885,7 +921,7 @@ public final class GhosttySurfaceView: NSView, TerminalRenderer {
     }
     GhosttySurfaceIdentities.shared.finishCreation(address: surface.map { UInt(bitPattern: $0) })
 
-    guard let surface else {
+    guard surface != nil else {
       NSLog("[app] ghostty_surface_new が失敗しました。画面復帰後に再試行できます")
       send(.creationFailed)
       return
@@ -900,8 +936,7 @@ public final class GhosttySurfaceView: NSView, TerminalRenderer {
     // Drawer のテキスト入力が主張している間は取らない — この経路は AppKit 側で走り SwiftUI の
     // `@FocusState` を見ないので、入力側だけで表しても止まらない (Issue #278)。
     if wantsKeyboardFocus { window?.makeFirstResponder(self) }
-    ghostty_surface_set_focus(
-      surface, window?.isKeyWindow == true && window?.firstResponder === self)
+    updateSurfaceFocus()
     send(.creationSucceeded)
   }
 

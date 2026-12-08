@@ -4,6 +4,32 @@ import Testing
 
 @testable import AgentWorkflowTerminalApp
 
+@Suite("§5.5 まとめ通知を開くウィンドウ")
+struct OverviewNotificationWindowTests {
+  private let lastUsed = ProjectWindowID.initial
+  private let second = ProjectWindowID(rawValue: "second")
+  private let third = ProjectWindowID(rawValue: "third")
+  private let hidden = ProjectWindowID(rawValue: "hidden")
+
+  @Test("要対応のある表示対象の中で、最後に使った順の先頭を選ぶ")
+  func picksFirstVisibleWindowWithAttention() {
+    let withAttention: Set<ProjectWindowID> = [hidden, second, third]
+
+    #expect(
+      overviewNotificationWindow(visible: [lastUsed, third, second], lastUsed: lastUsed) {
+        withAttention.contains($0)
+      } == third)
+  }
+
+  @Test("表示対象に要対応がなければ最後に使ったウィンドウを選ぶ")
+  func fallsBackToLastUsedWindow() {
+    #expect(
+      overviewNotificationWindow(visible: [second, lastUsed], lastUsed: lastUsed) {
+        $0 == hidden
+      } == lastUsed)
+  }
+}
+
 @MainActor
 @Suite("Issue #537 通知元 pane の移動先探索")
 struct PaneNotifierTests {

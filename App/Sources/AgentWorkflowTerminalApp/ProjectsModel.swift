@@ -13,8 +13,6 @@ enum ProjectSlot {
   case unavailable(String)
 }
 
-/// 登録済み Project の集合と、メイン window に表示する1件の選択 (Issue #372)。
-///
 /// Project ごとの状態は `AppModel` が持ち、tmux runner と pane 状態 feed は `dependencies` を通して
 /// 全 `AppModel` で共有する。
 @MainActor

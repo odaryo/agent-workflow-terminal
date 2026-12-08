@@ -105,8 +105,8 @@ private struct OverviewProjectSection: View {
   let reveal: (TerminalSessionKey, PaneID?) -> Void
 
   var body: some View {
-    let overview = makeAgentPaneOverview([input]).first
-    let attentionCount = needsAttentionCount(overview)
+    let overview = model.overviewProject
+    let attentionCount = overview?.needsAttentionCount ?? 0
     let showsAttentionCount = !isExpanded.wrappedValue && attentionCount > 0
     let disclosureLabel = "\(presentedName) を\(isExpanded.wrappedValue ? "閉じる" : "開く")"
     // Section の header にしない。.sidebar の header は .collapsible(false) を付けても、右クリックの
@@ -173,16 +173,6 @@ private struct OverviewProjectSection: View {
         collapsedProjectsJSON = storedValue
       }
     }
-  }
-
-  private func needsAttentionCount(_ overview: OverviewProject?) -> Int {
-    let worktrees = (overview?.projectRootSessions ?? []) + (overview?.tasks ?? [])
-    return worktrees.flatMap(\.rows).filter { row in
-      if case .pane(let pane) = row {
-        return pane.display.category == .needsAttention
-      }
-      return false
-    }.count
   }
 
   @ViewBuilder
@@ -276,16 +266,6 @@ private struct OverviewProjectSection: View {
   private func sessionMenu(_ key: TerminalSessionKey) -> OverviewSessionMenu {
     OverviewSessionMenu(
       model: model, key: key, selectProject: selectProject, agentCommand: agentCommand)
-  }
-
-  /// 初回配信待ちを除外すると、観測対象の Task が Overview から一時的に消える。
-  private var input: OverviewProjectInput {
-    OverviewProjectInput(
-      project: model.project.commonDirectory,
-      projectRootSessions: model.sessionKeys.filter { $0.identity == model.projectRoot?.identity }
-        .compactMap { model.worktreeInput($0) },
-      tasks: model.sessionKeys.filter { $0.identity != model.projectRoot?.identity }
-        .compactMap { model.worktreeInput($0) })
   }
 }
 

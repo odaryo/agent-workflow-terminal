@@ -43,7 +43,8 @@ enum OverviewSidebarPreferences {
   }
 
   private static func key(_ base: String, for id: ProjectWindowID) -> String {
-    id == .initial ? base : "\(base).\(id.rawValue)"
+    // 読み込み中の pending に別のキーを使うと、閉じてあるサイドバーが起動のたびに一瞬開く。
+    id == .initial || id == .pending ? base : "\(base).\(id.rawValue)"
   }
 
   /// 非有限値は既定の幅へ戻す。`clamp` だけでは NaN が通る。
@@ -52,7 +53,7 @@ enum OverviewSidebarPreferences {
     return min(max(width, widthRange.lowerBound), widthRange.upperBound)
   }
 
-  /// 開いている間にメイン window の最小幅へ足す分 (つまみを含む)。
+  /// サイドバーの領域で端末の最小幅が削られないよう、つまみも含める。
   static func occupiedWidth(isVisible: Bool, width: Double) -> CGFloat {
     isVisible ? CGFloat(clamped(width) + handleWidth) : 0
   }

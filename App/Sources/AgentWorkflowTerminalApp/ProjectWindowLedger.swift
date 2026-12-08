@@ -44,6 +44,10 @@ final class ProjectWindowLedger: NSObject {
     entries[id]?.window
   }
 
+  func contains(_ window: NSWindow) -> Bool {
+    id(of: window) != nil
+  }
+
   func capture(
     _ window: NSWindow, id: ProjectWindowID,
     replaceID: @escaping @MainActor (ProjectWindowID) -> Void,

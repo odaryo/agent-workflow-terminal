@@ -43,6 +43,30 @@ struct ProjectRegistryStoreTests {
 
   // MARK: - ラウンドトリップ
 
+  @Test("2枚に分けた registry を保存し、所属と選択をファイルから復元する")
+  func saveThenLoadSplitRegistry() async throws {
+    try await withTemporaryDirectory { directory in
+      let store = ProjectRegistryStore(fileURL: directory.appendingPathComponent("a.json"))
+      var split = ProjectRegistry(restoring: try registry())
+      let alpha = try #require(split.projects.first)
+      let beta = try #require(split.projects.last)
+      let second = ProjectWindowID(rawValue: "second")
+      let didDetach = split.detachProject(alpha.commonDirectory, to: second) { _ in true }
+      try #require(didDetach)
+
+      try await store.save(PersistedProjectRegistry(split))
+      let loaded = try await store.load()
+      let restored = ProjectRegistry(restoring: try #require(loaded))
+
+      #expect(restored == split)
+      #expect(restored.windows.map(\.id) == [second, .initial])
+      #expect(restored.selection == alpha.commonDirectory)
+      #expect(restored.window(.initial)?.selection == beta.commonDirectory)
+      #expect(restored.projects(in: second) == [alpha])
+      #expect(restored.projects(in: .initial) == [beta])
+    }
+  }
+
   @Test("保存した内容をそのまま読み戻す")
   func saveThenLoad() async throws {
     try await withTemporaryDirectory { directory in
@@ -88,6 +112,34 @@ struct ProjectRegistryStoreTests {
   }
 
   // MARK: - 読み取り
+
+  @Test("windows の無い既存の JSON から initial の所属と選択を復元する")
+  func loadLegacyRegistryWithoutWindows() async throws {
+    try await withTemporaryDirectory { directory in
+      let fileURL = directory.appendingPathComponent("a.json")
+      let json = """
+        {
+          "schemaVersion": 1,
+          "projects": [
+            {"commonDirectory": "/alpha/.git", "directory": "/alpha"},
+            {"commonDirectory": "/beta.git", "directory": "/beta.git"}
+          ],
+          "selection": "/beta.git"
+        }
+        """
+      try Data(json.utf8).write(to: fileURL)
+      let loaded = try await ProjectRegistryStore(fileURL: fileURL).load()
+      let persisted = try #require(loaded)
+      let restored = ProjectRegistry(restoring: persisted)
+      let beta = try #require(WorktreeIdentity(rawValue: "/beta.git"))
+
+      #expect(persisted.windows == nil)
+      #expect(restored.windows.map(\.id) == [.initial])
+      #expect(restored.projects(in: .initial).map(\.directory) == ["/alpha", "/beta.git"])
+      #expect(restored.selection == beta)
+      #expect(restored.window(.initial)?.selection == beta)
+    }
+  }
 
   @Test("ファイルが無ければ nil を返す")
   func loadReturnsNilWhenAbsent() async throws {

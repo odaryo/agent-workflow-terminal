@@ -116,7 +116,7 @@ final class AppNavigator: ObservableObject {
   }
 
   func showOverviewSidebar(defaults: UserDefaults = .standard) {
-    defaults.set(true, forKey: OverviewSidebarPreferences.isOpenKey)
+    defaults.set(true, forKey: overviewSidebarIsOpenKey)
     presentLastUsedWindow()
   }
 
@@ -124,16 +124,21 @@ final class AppNavigator: ObservableObject {
   func toggleOverviewSidebar(
     openWindow: OpenWindowAction, defaults: UserDefaults = .standard
   ) {
+    let key = overviewSidebarIsOpenKey
     if isMainWindowOpen {
       let isOpen =
-        defaults.object(forKey: OverviewSidebarPreferences.isOpenKey) as? Bool
+        defaults.object(forKey: key) as? Bool
         ?? OverviewSidebarPreferences.defaultIsOpen
-      defaults.set(!isOpen, forKey: OverviewSidebarPreferences.isOpenKey)
+      defaults.set(!isOpen, forKey: key)
     } else {
-      defaults.set(true, forKey: OverviewSidebarPreferences.isOpenKey)
+      defaults.set(true, forKey: key)
     }
     openLastUsedWindow(using: openWindow)
     NSApp.activate()
+  }
+
+  private var overviewSidebarIsOpenKey: String {
+    OverviewSidebarPreferences.isOpenKey(for: projectWindows.projects?.lastUsedWindowID ?? .initial)
   }
 }
 

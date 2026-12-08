@@ -61,6 +61,31 @@ extension ProjectsModel {
     }
   }
 
+  func presentRegisteredProject(_ project: WorktreeIdentity) {
+    guard didLoad else { return }
+    navigator.projectWindows.reconcile { [weak self] in
+      guard let self else { return }
+      if isSelectable(project), let id = registry.window(of: project) {
+        navigator.presentProjectWindow(id)
+      } else {
+        navigator.presentLastUsedWindow()
+      }
+    }
+  }
+
+  func unregisterWindow(for project: WorktreeIdentity) -> ProjectWindowID {
+    unregisterConfirmationWindow(
+      owner: registry.window(of: project), visible: visibleProjectWindows.map(\.id),
+      lastUsed: lastUsedWindowID)
+  }
+
+  func unregisterReview(in id: ProjectWindowID) -> ProjectUnregisterReview? {
+    guard let review = pendingUnregister, unregisterWindow(for: review.id) == id else {
+      return nil
+    }
+    return review
+  }
+
   func windowTitle(in id: ProjectWindowID) -> String {
     projectWindowTitle(registry.projects(in: id), selectable: isSelectable)
   }

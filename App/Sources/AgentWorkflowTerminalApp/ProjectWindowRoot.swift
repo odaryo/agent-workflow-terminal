@@ -14,6 +14,7 @@ struct ProjectWindowRoot: View {
     ZStack {
       if !isClosed {
         ProjectsWindowContent(projects: projects, windowID: id)
+          .id(id)
       }
     }
     .navigationTitle(projects.windowTitle(in: id))

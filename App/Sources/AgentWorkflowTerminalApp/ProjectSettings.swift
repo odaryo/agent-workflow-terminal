@@ -68,8 +68,7 @@ struct ProjectSettingsView: View {
                 Spacer()
                 Button("登録を解除") {
                   Task {
-                    await projects.requestUnregister(project.commonDirectory)
-                    projects.navigator.presentLastUsedWindow()
+                    await projects.requestUnregister(project.commonDirectory, bringToFront: true)
                   }
                 }
               }

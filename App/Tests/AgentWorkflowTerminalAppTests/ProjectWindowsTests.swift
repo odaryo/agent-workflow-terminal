@@ -31,6 +31,33 @@ struct ProjectWindowsTests {
   }
 }
 
+@Suite("§5.5 Project の登録解除を確認するウィンドウ")
+struct ProjectUnregisterWindowTests {
+  private let lastUsed = ProjectWindowID.initial
+  private let owner = ProjectWindowID(rawValue: "owner")
+
+  @Test("所属先が表示対象なら、最後に使ったウィンドウより優先する")
+  func prefersVisibleOwner() {
+    #expect(
+      unregisterConfirmationWindow(
+        owner: owner, visible: [lastUsed, owner], lastUsed: lastUsed) == owner)
+  }
+
+  @Test("所属先が表示対象外なら、最後に使ったウィンドウを使う")
+  func fallsBackWhenOwnerIsHidden() {
+    #expect(
+      unregisterConfirmationWindow(
+        owner: owner, visible: [lastUsed], lastUsed: lastUsed) == lastUsed)
+  }
+
+  @Test("所属先が消えた場合も、その時点で最後に使ったウィンドウを使う")
+  func fallsBackWhenOwnerIsMissing() {
+    #expect(
+      unregisterConfirmationWindow(
+        owner: nil, visible: [lastUsed], lastUsed: lastUsed) == lastUsed)
+  }
+}
+
 @Suite("§5.5 Project ウィンドウの名前")
 struct ProjectWindowTitleTests {
   @Test("設定の順で表示名をつなぎ、伏せた名前を使う")

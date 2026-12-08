@@ -161,8 +161,7 @@ final class ProjectsModel: ObservableObject {
     }
   }
 
-  /// `--project` と「Project を追加…」の両方の入口。重複なら既存を選択する。
-  func register(directory: URL) async {
+  func register(directory: URL, in windowID: ProjectWindowID? = nil) async {
     let project: RegisteredProject
     do {
       project = try await resolver.resolve(directory: directory)
@@ -171,7 +170,7 @@ final class ProjectsModel: ObservableObject {
       return
     }
 
-    switch registry.register(project) {
+    switch registry.register(project, in: windowID) {
     case .added:
       slots[project.commonDirectory] = makeAvailableSlot(for: project)
     case .alreadyRegistered:
@@ -193,9 +192,7 @@ final class ProjectsModel: ObservableObject {
     }
     registry.reselect(selectable: isSelectable)
     save()
-    if didLoad {
-      navigator.projectWindows.reconcile()
-    }
+    presentRegisteredProject(project.commonDirectory)
   }
 
   func agentCommand(for project: WorktreeIdentity) -> String? {
@@ -239,6 +236,7 @@ final class ProjectsModel: ObservableObject {
   /// 一覧から外すだけで、repository・tmux session・アプリ内データには触れない (設計書 §16.1)。
   /// その Project の端末は view ごと破棄され、tmux client が detach する。
   func unregister(_ commonDirectory: WorktreeIdentity) {
+    if pendingUnregister?.id == commonDirectory { dismissUnregister() }
     if case .available(let model) = slots[commonDirectory] {
       model.stop()
     }
@@ -252,11 +250,14 @@ final class ProjectsModel: ObservableObject {
 
   /// 確認に出す session と保存データを済ませてからダイアログを出す。結果が揃う前に出すと、
   /// 本文に載せる session 一覧が確認後に変わる。
-  func requestUnregister(_ commonDirectory: WorktreeIdentity) async {
+  func requestUnregister(_ commonDirectory: WorktreeIdentity, bringToFront: Bool = false) async {
     guard let project = registry.project(commonDirectory) else { return }
     let review = await makeUnregisterReview(for: project)
     guard registry.project(commonDirectory) != nil else { return }
     pendingUnregister = review
+    if bringToFront {
+      navigator.presentProjectWindow(unregisterWindow(for: commonDirectory))
+    }
   }
 
   func dismissUnregister() {

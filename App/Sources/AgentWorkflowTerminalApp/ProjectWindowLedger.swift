@@ -54,20 +54,26 @@ final class ProjectWindowLedger: NSObject {
     window.titleVisibility = .hidden
     entries[id] = Entry(window: window, replaceID: replaceID, removeContent: removeContent)
     guard id != .pending else {
-      DispatchQueue.main.async { [weak self] in self?.restore() }
+      DispatchQueue.main.async { [weak self] in
+        MainActor.assumeIsolated {
+          self?.restore()
+        }
+      }
       return
     }
 
     restoreFrame(of: window, for: id)
     DispatchQueue.main.async { [weak self, weak window] in
-      guard let self, !isTerminating else { return }
-      if restoringWindows.remove(id) != nil {
-        // SwiftUI が各ウィンドウを取り込む順によって MRU が変わらないよう、復元完了まで記録を待つ。
-        if restoringWindows.isEmpty, let front = projects?.lastUsedWindowID {
-          self.window(for: front)?.makeKeyAndOrderFront(nil)
+      MainActor.assumeIsolated {
+        guard let self, !self.isTerminating else { return }
+        if self.restoringWindows.remove(id) != nil {
+          // SwiftUI が各ウィンドウを取り込む順によって MRU が変わらないよう、復元完了まで記録を待つ。
+          if self.restoringWindows.isEmpty, let front = self.projects?.lastUsedWindowID {
+            self.window(for: front)?.makeKeyAndOrderFront(nil)
+          }
+        } else if let window, self.entries[id]?.window === window, window.isMainWindow {
+          self.recordUse(of: window)
         }
-      } else if let window, entries[id]?.window === window, window.isMainWindow {
-        recordUse(of: window)
       }
     }
   }
@@ -90,9 +96,11 @@ final class ProjectWindowLedger: NSObject {
   func reconcile(then completion: @escaping @MainActor () -> Void = {}) {
     // 確認ダイアログのボタンから同期的に閉じると、ダイアログを片付ける途中で親が消える。
     DispatchQueue.main.async { [weak self] in
-      guard let self, !isTerminating else { return }
-      applyWindowChanges()
-      completion()
+      MainActor.assumeIsolated {
+        guard let self, !self.isTerminating else { return }
+        self.applyWindowChanges()
+        completion()
+      }
     }
   }
 
@@ -154,6 +162,16 @@ final class ProjectWindowLedger: NSObject {
   }
 
   func prepareDetachedWindow(_ destination: ProjectWindowID, from source: ProjectWindowID) {
+    let defaults = UserDefaults.standard
+    let sourceIsOpenKey = OverviewSidebarPreferences.isOpenKey(for: source)
+    let sourceWidthKey = OverviewSidebarPreferences.widthKey(for: source)
+    defaults.set(
+      defaults.object(forKey: sourceIsOpenKey),
+      forKey: OverviewSidebarPreferences.isOpenKey(for: destination))
+    defaults.set(
+      defaults.object(forKey: sourceWidthKey),
+      forKey: OverviewSidebarPreferences.widthKey(for: destination))
+
     guard let window = window(for: source), !window.styleMask.contains(.fullScreen) else { return }
     var frame = window.frame.offsetBy(dx: 24, dy: -24)
     if let visible = window.screen?.visibleFrame {
@@ -165,7 +183,10 @@ final class ProjectWindowLedger: NSObject {
 
   func removePreferences(for id: ProjectWindowID) {
     detachedFrames[id] = nil
-    UserDefaults.standard.removeObject(forKey: frameKey(for: id))
+    let defaults = UserDefaults.standard
+    defaults.removeObject(forKey: frameKey(for: id))
+    defaults.removeObject(forKey: OverviewSidebarPreferences.isOpenKey(for: id))
+    defaults.removeObject(forKey: OverviewSidebarPreferences.widthKey(for: id))
     if id == .initial {
       NSWindow.removeFrame(usingName: "main")
     }

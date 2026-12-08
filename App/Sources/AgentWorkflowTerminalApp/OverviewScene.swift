@@ -33,7 +33,7 @@ struct OverviewView: View {
       HStack {
         Spacer()
         Button {
-          chooseProjectDirectory(projects)
+          chooseProjectDirectory(projects, in: windowID)
         } label: {
           Image(systemName: "plus")
         }

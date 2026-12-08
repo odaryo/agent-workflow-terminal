@@ -70,7 +70,9 @@ private struct LeaseView: NSViewRepresentable {
   func makeNSView(context: Context) -> NSView {
     let lease = context.coordinator
     DispatchQueue.main.async {
-      lease.store.enqueue(lease.token, for: lease.project)
+      MainActor.assumeIsolated {
+        lease.store.enqueue(lease.token, for: lease.project)
+      }
     }
     return NSView(frame: .zero)
   }
@@ -80,7 +82,9 @@ private struct LeaseView: NSViewRepresentable {
   static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
     // 同じ描画更新で端末が破棄される前に次の slot を描画すると、同一 session に2 client つく。
     DispatchQueue.main.async {
-      coordinator.store.remove(coordinator.token, for: coordinator.project)
+      MainActor.assumeIsolated {
+        coordinator.store.remove(coordinator.token, for: coordinator.project)
+      }
     }
   }
 }

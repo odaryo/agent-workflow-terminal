@@ -5,11 +5,20 @@ import TerminalCore
 struct ProjectsWindowContent: View {
   @ObservedObject var projects: ProjectsModel
   let windowID: ProjectWindowID
-  @AppStorage(OverviewSidebarPreferences.isOpenKey) private var isSidebarOpen =
-    OverviewSidebarPreferences.defaultIsOpen
-  @AppStorage(OverviewSidebarPreferences.widthKey) private var sidebarWidth =
-    OverviewSidebarPreferences.defaultWidth
+  @AppStorage private var isSidebarOpen: Bool
+  @AppStorage private var sidebarWidth: Double
   @State private var pendingAgentCommand: AgentCommandSheetItem?
+
+  init(projects: ProjectsModel, windowID: ProjectWindowID) {
+    self.projects = projects
+    self.windowID = windowID
+    _isSidebarOpen = AppStorage(
+      wrappedValue: OverviewSidebarPreferences.defaultIsOpen,
+      OverviewSidebarPreferences.isOpenKey(for: windowID))
+    _sidebarWidth = AppStorage(
+      wrappedValue: OverviewSidebarPreferences.defaultWidth,
+      OverviewSidebarPreferences.widthKey(for: windowID))
+  }
 
   private var sidebarOccupiedWidth: CGFloat {
     OverviewSidebarPreferences.occupiedWidth(isVisible: isSidebarOpen, width: sidebarWidth)
@@ -21,6 +30,7 @@ struct ProjectsWindowContent: View {
   //
   // サイドバーの開閉と幅の変更は、端末の領域を変えるので tmux の window の大きさを変える (§13)。
   var body: some View {
+    let review = projects.unregisterReview(in: windowID)
     HStack(spacing: 0) {
       if isSidebarOpen {
         sidebar
@@ -36,12 +46,19 @@ struct ProjectsWindowContent: View {
       }
     }
     .confirmationDialog(
-      projects.pendingUnregister?.title(in: projects.registry) ?? "",
+      review?.title(in: projects.registry) ?? "",
       isPresented: Binding(
-        get: { projects.pendingUnregister != nil },
-        set: { if !$0 { projects.dismissUnregister() } }),
+        get: { projects.unregisterReview(in: windowID) != nil },
+        set: { isPresented in
+          // 閉じたウィンドウの後片付けで、移動先に出す確認まで消えるのを防ぐ。
+          guard !isPresented, let review,
+            projects.navigator.projectWindows.window(for: windowID) != nil,
+            projects.unregisterReview(in: windowID)?.id == review.id
+          else { return }
+          projects.dismissUnregister()
+        }),
       titleVisibility: .visible,
-      presenting: projects.pendingUnregister
+      presenting: review
     ) { review in
       Button("キャンセル", role: .cancel) {}
       Button("登録だけ解除") { projects.unregister(review.project.commonDirectory) }
@@ -88,6 +105,8 @@ struct ProjectsWindowContent: View {
       ProgressView("登録済みの Project を読み込んでいます")
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     } else if let model = projects.selectedModel(in: windowID) {
+      // ProjectViewSlot を opacity だけで切り替えると、前の Project の端末が破棄されず、
+      // tmux client が attach したまま残る (設計書 §5.5)。
       ProjectViewSlot(
         store: projects.projectViewLeases,
         model: model,
@@ -101,7 +120,7 @@ struct ProjectsWindowContent: View {
       } description: {
         Text("Git repository のフォルダを選んで登録してください。")
       } actions: {
-        Button("Project を追加…") { chooseProjectDirectory(projects) }
+        Button("Project を追加…") { chooseProjectDirectory(projects, in: windowID) }
       }
     } else {
       ContentUnavailableView(
@@ -130,7 +149,7 @@ private struct OverviewToolbarBand: ViewModifier {
 /// `NSOpenPanel` は選ばれた URL を返すだけで、repository root の抽出は `ProjectsModel` が git に
 /// 問い合わせて行う (設計書 §16.1)。
 @MainActor
-func chooseProjectDirectory(_ projects: ProjectsModel) {
+func chooseProjectDirectory(_ projects: ProjectsModel, in windowID: ProjectWindowID) {
   let panel = NSOpenPanel()
   panel.canChooseDirectories = true
   panel.canChooseFiles = false
@@ -139,6 +158,6 @@ func chooseProjectDirectory(_ projects: ProjectsModel) {
   panel.message = "登録する Git repository のフォルダを選んでください。"
   panel.begin { response in
     guard response == .OK, let url = panel.url else { return }
-    Task { await projects.register(directory: url) }
+    Task { await projects.register(directory: url, in: windowID) }
   }
 }

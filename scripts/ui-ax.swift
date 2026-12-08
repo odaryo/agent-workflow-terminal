@@ -45,7 +45,9 @@ func geometry(_ element: AXUIElement) -> String? {
 }
 
 MainActor.assumeIsolated {
-  let usage = "使い方: swift ui-ax.swift <プロセス名> <list|find|press> [文字列] [--exact] [--role AXRole]"
+  let usage =
+    "使い方: swift ui-ax.swift <プロセス名> <list|find|press> [文字列] [--exact] [--role AXRole]"
+    + " [--window タイトルの一部 [--raise]]"
   let args = Array(CommandLine.arguments.dropFirst())
   guard args.count >= 2 else { fail(usage, code: 2) }
   let processName = args[0]
@@ -54,6 +56,8 @@ MainActor.assumeIsolated {
   var needle: String?
   var exact = false
   var roleFilter: String?
+  var windowFilter: String?
+  var raises = false
   var index = 2
   while index < args.count {
     switch args[index] {
@@ -62,6 +66,11 @@ MainActor.assumeIsolated {
       index += 1
       guard index < args.count else { fail(usage, code: 2) }
       roleFilter = args[index]
+    case "--window":
+      index += 1
+      guard index < args.count else { fail(usage, code: 2) }
+      windowFilter = args[index]
+    case "--raise": raises = true
     default:
       guard needle == nil else { fail(usage, code: 2) }
       needle = args[index]
@@ -77,8 +86,22 @@ MainActor.assumeIsolated {
     fail("対象プロセスを一意に特定できません: \(processName) (\(applications.count) 件)")
   }
   let root = AXUIElementCreateApplication(application.processIdentifier)
-  let windows = elements(root, "AXWindows")
+  var windows = elements(root, "AXWindows")
   guard !windows.isEmpty else { fail("AXWindows を取得できません: \(processName)") }
+  if let windowFilter {
+    let titles = windows.map { stringAttribute($0, "AXTitle") }
+    windows = windows.filter { stringAttribute($0, "AXTitle").contains(windowFilter) }
+    guard windows.count == 1 else {
+      fail("ウィンドウを一意に特定できません: \(windowFilter) (\(windows.count) 件。タイトル: \(titles))")
+    }
+    if raises {
+      guard AXUIElementPerformAction(windows[0], kAXRaiseAction as CFString) == .success,
+        AXUIElementSetAttributeValue(windows[0], kAXMainAttribute as CFString, kCFBooleanTrue)
+          == .success
+      else { fail("ウィンドウを手前に出せません: \(windowFilter)") }
+      usleep(500_000)
+    }
+  }
 
   // osascript の description of は役割名を返すため、AX 属性を直接読む。
   // SwiftUI の accessibilityLabel が AXAttributedDescription にしか出ない場合もある (#407)。

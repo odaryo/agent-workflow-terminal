@@ -91,7 +91,7 @@ final class PaneNotifier {
     schedule()
   }
 
-  /// アプリが前面で、メイン window に表示しているセッション。
+  /// 設定画面が key の間も、最後に使った Project ウィンドウのセッションを抑止する (設計書 §11.2)。
   private var showingSession: TerminalSessionKey? {
     guard NSApp.isActive else { return nil }
     return projects?.selectedModel?.displayedSession
@@ -154,18 +154,23 @@ final class PaneNotifier {
   /// からは、推測で選ばない。
   func open(_ target: NotificationTarget) async {
     guard let projects else { return }
+    let lastUsed = projects.didLoad ? projects.lastUsedWindowID : .pending
     switch target {
     case .overview:
-      navigator.showOverview(notice: nil)
+      let destination = overviewNotificationWindow(
+        visible: projects.visibleProjectWindows.map(\.id), lastUsed: lastUsed
+      ) { id in
+        projects.availableModels(in: id).contains { model in
+          (model.overviewProject?.needsAttentionCount ?? 0) > 0
+        }
+      }
+      navigator.showOverview(in: destination, notice: nil)
     case .pane(let project, let session, let pane):
       let worktree = session.identity
-      guard
-        let model = projects.availableModels.first(where: {
-          $0.project.commonDirectory == project
-        }),
-        model.inventory.observesPaneStates(of: worktree)
-      else {
-        navigator.showOverview(notice: Self.goneNotice)
+      let model = projects.availableModels.first { $0.project.commonDirectory == project }
+      guard let model, model.inventory.observesPaneStates(of: worktree) else {
+        let owner = model.flatMap { projects.registry.window(of: $0.project.commonDirectory) }
+        navigator.showOverview(in: owner ?? lastUsed, notice: Self.goneNotice)
         return
       }
       let observed = model.paneObservations.observed[session]
@@ -210,4 +215,10 @@ final class PaneNotifier {
     }
     return destination
   }
+}
+
+func overviewNotificationWindow(
+  visible: [ProjectWindowID], lastUsed: ProjectWindowID, hasAttention: (ProjectWindowID) -> Bool
+) -> ProjectWindowID {
+  visible.first(where: hasAttention) ?? lastUsed
 }

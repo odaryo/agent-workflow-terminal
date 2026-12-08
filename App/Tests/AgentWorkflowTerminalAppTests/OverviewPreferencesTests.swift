@@ -1,3 +1,4 @@
+import TerminalCore
 import Testing
 
 @testable import AgentWorkflowTerminalApp
@@ -49,6 +50,25 @@ struct OverviewPreferencesTests {
   @Test("§13 サイドバーは既定で開く")
   func sidebarIsOpenByDefault() {
     #expect(OverviewSidebarPreferences.defaultIsOpen)
+  }
+
+  @Test("§5.5 initial のサイドバーは既存の保存キーを使う")
+  func initialSidebarKeys() {
+    #expect(OverviewSidebarPreferences.isOpenKey(for: .initial) == "overview.sidebar.isOpen")
+    #expect(OverviewSidebarPreferences.widthKey(for: .initial) == "overview.sidebar.width")
+  }
+
+  @Test("§5.5 開閉と幅の保存キーはウィンドウごとに異なる")
+  func sidebarKeysAreUnique() {
+    let windowIDs = [
+      ProjectWindowID.initial,
+      ProjectWindowID(rawValue: "second"),
+      ProjectWindowID(rawValue: "third"),
+    ]
+    let keys = windowIDs.flatMap { id in
+      [OverviewSidebarPreferences.isOpenKey(for: id), OverviewSidebarPreferences.widthKey(for: id)]
+    }
+    #expect(Set(keys).count == keys.count)
   }
 
   @Test("サイドバーの幅は 160〜480 に収め、非有限値は既定へ戻す")

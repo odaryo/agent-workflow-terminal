@@ -1,6 +1,13 @@
 import Adapters
 import TerminalCore
 
+func unregisterConfirmationWindow(
+  owner: ProjectWindowID?, visible: [ProjectWindowID], lastUsed: ProjectWindowID
+) -> ProjectWindowID {
+  guard let owner, visible.contains(owner) else { return lastUsed }
+  return owner
+}
+
 /// 登録解除の確認ダイアログに出す内容と、「削除して解除」が消す対象 (設計書 §16.1)。
 /// 消す session は確認時点で決め、確認後に現れた session は巻き込まない。
 struct ProjectUnregisterReview: Identifiable {

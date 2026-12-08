@@ -11,18 +11,42 @@ final class AppNavigator: ObservableObject {
   /// `openWindow` は View の environment からしか取れないので、window の root view が入れる。
   /// 通知を開いた経路 (`UNUserNotificationCenterDelegate`) には View が無い。
   var openWindow: OpenWindowAction?
-  /// メイン window が閉じているかの判定用。`openWindow(id:)` は開いているかを返さない。
-  weak var mainWindow: NSWindow?
+  let projectWindows = ProjectWindowLedger()
 
-  var isMainWindowOpen: Bool {
-    guard let mainWindow else { return false }
-    return mainWindow.isVisible || mainWindow.isMiniaturized
+  private var lastUsedWindowID: ProjectWindowID? {
+    guard let projects = projectWindows.projects else { return nil }
+    return projects.didLoad ? projects.lastUsedWindowID : .pending
+  }
+
+  func presentLastUsedWindow() {
+    guard let id = lastUsedWindowID else { return }
+    presentProjectWindow(id)
+  }
+
+  func presentProjectWindow(
+    _ id: ProjectWindowID, using action: OpenWindowAction? = nil,
+    ignoringOtherApps: Bool = false
+  ) {
+    NSApp.unhideWithoutActivation()
+    if let window = projectWindows.window(for: id) {
+      if window.isMiniaturized {
+        window.deminiaturize(nil)
+      }
+      window.makeKeyAndOrderFront(nil)
+    } else {
+      (action ?? openWindow)?(id: ProjectWindowLedger.sceneID, value: id)
+    }
+    if ignoringOtherApps {
+      // 他のアプリが前面にいると activate() では拒まれることがある。
+      NSApp.activate(ignoringOtherApps: true)
+    } else {
+      NSApp.activate()
+    }
   }
 
   func toggleFromGlobalHotKey(selected model: AppModel?) {
-    if NSApp.isActive, let mainWindow,
-      mainWindow.isVisible, !mainWindow.isMiniaturized,
-      mainWindow.isOnActiveSpace, mainWindow.isMainWindow
+    if NSApp.isActive, let main = NSApp.mainWindow, projectWindows.contains(main),
+      main.isVisible, !main.isMiniaturized, main.isOnActiveSpace
     {
       NSApp.hide(nil)
     } else {
@@ -30,32 +54,22 @@ final class AppNavigator: ObservableObject {
     }
   }
 
-  func bringToFront(selected model: AppModel?) {
-    NSApp.unhideWithoutActivation()
-    if let mainWindow, !mainWindow.styleMask.contains(.fullScreen) {
-      mainWindow.collectionBehavior.insert(.moveToActiveSpace)
-    }
-    if mainWindow?.isMiniaturized == true {
-      mainWindow?.deminiaturize(nil)
-    }
-    if !isMainWindowOpen {
-      openWindow?(id: "main")
-    }
-    mainWindow?.makeKeyAndOrderFront(nil)
-    // 他のアプリが前面にいると activate() では拒まれることがある。
-    NSApp.activate(ignoringOtherApps: true)
-    model?.paneObservations.requestTerminalFocus()
-    if let window = mainWindow, !window.styleMask.contains(.fullScreen) {
+  private func bringToFront(selected model: AppModel?) {
+    guard let id = lastUsedWindowID else { return }
+    let window = projectWindows.window(for: id)
+    if let window, !window.styleMask.contains(.fullScreen) {
+      window.collectionBehavior.insert(.moveToActiveSpace)
       // ⌘Tab や Dock の動きを変えないため戻すが、同じ runloop では window server に届く前に戻り、移動が効かないことがある (設計書 §5.4)。
       Task { @MainActor [weak window] in
         try? await Task.sleep(for: .seconds(0.5))
         window?.collectionBehavior.remove(.moveToActiveSpace)
       }
     }
+    presentProjectWindow(id, ignoringOtherApps: true)
+    model?.paneObservations.requestTerminalFocus()
   }
 
-  /// Project → セッション → tmux の window と pane → メイン window の端末、の順に移す。`pane` が `nil`
-  /// ならセッションまで。
+  /// `pane` が `nil` ならセッションまで。
   ///
   /// - Returns: pane へ移れなかった理由。セッションの選択は失敗しても済んでいる。
   func reveal(
@@ -70,41 +84,33 @@ final class AppNavigator: ObservableObject {
     } else if let task = model.worktrees.first(where: { $0.identity == worktree }) {
       model.select(task)
     }
-    var failure: PaneRevealFailure?
-    if let pane, let error = await model.paneObservations.reveal(pane) {
-      failure = PaneRevealFailure(pane: pane, error: error)
-    }
-    openWindow?(id: "main")
-    NSApp.activate()
+    // tmux の応答を待った後に要求すると、その間にユーザーが移ったフォーカスを奪い返す。
     model.paneObservations.requestTerminalFocus()
-    return failure
+    guard let pane, let error = await model.paneObservations.reveal(pane) else { return nil }
+    return PaneRevealFailure(pane: pane, error: error)
   }
 
-  func showOverview(notice: String?) {
+  func showOverview(in id: ProjectWindowID, notice: String?) {
     overviewNotice = notice
-    showOverviewSidebar()
+    showOverviewSidebar(in: id)
   }
 
-  func showOverviewSidebar(defaults: UserDefaults = .standard) {
-    defaults.set(true, forKey: OverviewSidebarPreferences.isOpenKey)
-    openWindow?(id: "main")
-    NSApp.activate()
+  private func showOverviewSidebar(in id: ProjectWindowID) {
+    UserDefaults.standard.set(true, forKey: OverviewSidebarPreferences.isOpenKey(for: id))
+    presentProjectWindow(id)
   }
 
-  /// メイン window が閉じていれば開いて、サイドバーを開いた状態にする。
   func toggleOverviewSidebar(
     openWindow: OpenWindowAction, defaults: UserDefaults = .standard
   ) {
-    if isMainWindowOpen {
-      let isOpen =
-        defaults.object(forKey: OverviewSidebarPreferences.isOpenKey) as? Bool
-        ?? OverviewSidebarPreferences.defaultIsOpen
-      defaults.set(!isOpen, forKey: OverviewSidebarPreferences.isOpenKey)
-    } else {
-      defaults.set(true, forKey: OverviewSidebarPreferences.isOpenKey)
-    }
-    openWindow(id: "main")
-    NSApp.activate()
+    guard let id = lastUsedWindowID else { return }
+    let key = OverviewSidebarPreferences.isOpenKey(for: id)
+    // 閉じたウィンドウを開き直すときは、保存値によらずサイドバーを開いた状態で出す。
+    let isOpen =
+      projectWindows.window(for: id) != nil
+      && (defaults.object(forKey: key) as? Bool ?? OverviewSidebarPreferences.defaultIsOpen)
+    defaults.set(!isOpen, forKey: key)
+    presentProjectWindow(id, using: openWindow)
   }
 }
 

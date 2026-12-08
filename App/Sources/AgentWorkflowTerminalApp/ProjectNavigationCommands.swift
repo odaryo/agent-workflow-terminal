@@ -38,7 +38,7 @@ struct ProjectNavigationCommands: Commands {
       let selection = projects.registry.adjacentSelection(
         forward: forward, selectable: projects.isSelectable)
     else { return }
-    projects.select(selection)
+    projects.select(selection, bringToFront: false)
     projects.selectedModel?.paneObservations.requestTerminalFocus()
   }
 }

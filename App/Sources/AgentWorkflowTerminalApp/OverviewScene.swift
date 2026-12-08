@@ -20,10 +20,11 @@ struct OverviewMenuItem: View {
 struct OverviewView: View {
   @ObservedObject var projects: ProjectsModel
   @ObservedObject var navigator: AppNavigator
+  let windowID: ProjectWindowID
   let onSetAgentCommand: (RegisteredProject) -> Void
-  @Environment(\.openWindow) private var openWindow
 
   var body: some View {
+    let models = projects.availableModels(in: windowID)
     VStack(spacing: 0) {
       if let notice = navigator.overviewNotice {
         WarningBar(text: notice) { navigator.overviewNotice = nil }
@@ -32,7 +33,7 @@ struct OverviewView: View {
       HStack {
         Spacer()
         Button {
-          chooseProjectDirectory(projects)
+          chooseProjectDirectory(projects, in: windowID)
         } label: {
           Image(systemName: "plus")
         }
@@ -41,23 +42,24 @@ struct OverviewView: View {
         .help("Project を追加")
       }
       .padding(8)
-      if projects.availableModels.isEmpty {
+      if models.isEmpty {
         ContentUnavailableView(
           "表示できる Project がありません", systemImage: "rectangle.stack",
           description: Text("到達できる Project が登録されると、その Agent pane をここに並べます。"))
       } else {
         List {
-          ForEach(projects.availableModels, id: \.project.commonDirectory) { model in
+          ForEach(models, id: \.project.commonDirectory) { model in
             OverviewProjectSection(
               model: model, store: model.paneObservations, mainPanes: model.mainPanes,
               presentedName: projects.registry.project(model.project.commonDirectory)?.presentedName
                 ?? model.project.displayName,
-              isSelectedProject: projects.registry.selection == model.project.commonDirectory,
+              isSelectedProject: projects.registry.window(windowID)?.selection
+                == model.project.commonDirectory,
               selectProject: { projects.select(model.project.commonDirectory) },
               agentCommand: {
                 projects.agentCommand(for: model.project.commonDirectory)
               },
-              onSetAgentCommand: onSetAgentCommand,
+              projects: projects, onSetAgentCommand: onSetAgentCommand,
               requestUnregister: { await projects.requestUnregister($0) },
               reveal: { session, pane in
                 Task { await reveal(model, session: session, pane: pane) }
@@ -69,7 +71,6 @@ struct OverviewView: View {
       }
     }
     .background(.windowBackground)
-    .onAppear { navigator.openWindow = openWindow }
   }
 
   /// §13 の行の選択。
@@ -98,13 +99,14 @@ private struct OverviewProjectSection: View {
   let isSelectedProject: Bool
   let selectProject: () -> Void
   let agentCommand: () -> String?
+  let projects: ProjectsModel
   let onSetAgentCommand: (RegisteredProject) -> Void
   let requestUnregister: (WorktreeIdentity) async -> Void
   let reveal: (TerminalSessionKey, PaneID?) -> Void
 
   var body: some View {
-    let overview = makeAgentPaneOverview([input]).first
-    let attentionCount = needsAttentionCount(overview)
+    let overview = model.overviewProject
+    let attentionCount = overview?.needsAttentionCount ?? 0
     let showsAttentionCount = !isExpanded.wrappedValue && attentionCount > 0
     let disclosureLabel = "\(presentedName) を\(isExpanded.wrappedValue ? "閉じる" : "開く")"
     // Section の header にしない。.sidebar の header は .collapsible(false) を付けても、右クリックの
@@ -145,7 +147,7 @@ private struct OverviewProjectSection: View {
       .contextMenu {
         OverviewProjectMenu(
           model: model, selectProject: selectProject, agentCommand: agentCommand,
-          onSetAgentCommand: onSetAgentCommand,
+          projects: projects, onSetAgentCommand: onSetAgentCommand,
           requestUnregister: requestUnregister)
       }
       if isExpanded.wrappedValue {
@@ -171,16 +173,6 @@ private struct OverviewProjectSection: View {
         collapsedProjectsJSON = storedValue
       }
     }
-  }
-
-  private func needsAttentionCount(_ overview: OverviewProject?) -> Int {
-    let worktrees = (overview?.projectRootSessions ?? []) + (overview?.tasks ?? [])
-    return worktrees.flatMap(\.rows).filter { row in
-      if case .pane(let pane) = row {
-        return pane.display.category == .needsAttention
-      }
-      return false
-    }.count
   }
 
   @ViewBuilder
@@ -274,16 +266,6 @@ private struct OverviewProjectSection: View {
   private func sessionMenu(_ key: TerminalSessionKey) -> OverviewSessionMenu {
     OverviewSessionMenu(
       model: model, key: key, selectProject: selectProject, agentCommand: agentCommand)
-  }
-
-  /// 初回配信待ちを除外すると、観測対象の Task が Overview から一時的に消える。
-  private var input: OverviewProjectInput {
-    OverviewProjectInput(
-      project: model.project.commonDirectory,
-      projectRootSessions: model.sessionKeys.filter { $0.identity == model.projectRoot?.identity }
-        .compactMap { model.worktreeInput($0) },
-      tasks: model.sessionKeys.filter { $0.identity != model.projectRoot?.identity }
-        .compactMap { model.worktreeInput($0) })
   }
 }
 

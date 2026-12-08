@@ -13,8 +13,6 @@ enum ProjectSlot {
   case unavailable(String)
 }
 
-/// 登録済み Project の集合と、メイン window に表示する1件の選択 (Issue #372)。
-///
 /// Project ごとの状態は `AppModel` が持ち、tmux runner と pane 状態 feed は `dependencies` を通して
 /// 全 `AppModel` で共有する。
 @MainActor
@@ -29,6 +27,7 @@ final class ProjectsModel: ObservableObject {
 
   /// Overview の行と通知の deep link が共用する移動。
   let navigator = AppNavigator()
+  let projectViewLeases = ProjectViewLeaseStore()
   let shortcuts = ShortcutSettingsStore()
   /// `nil` は通知を出さない起動 (bundle の外)。
   let notifier: PaneNotifier?
@@ -56,25 +55,8 @@ final class ProjectsModel: ObservableObject {
         fileURL: ProjectRegistryStore.defaultFileURL(applicationSupportDirectory: $0))
     }
     notifier = PaneNotifier.make(navigator: navigator)
+    navigator.projectWindows.projects = self
     notifier?.attach(self)
-  }
-
-  var selectedModel: AppModel? {
-    guard let selection = registry.selection, case .available(let model) = slots[selection]
-    else { return nil }
-    return model
-  }
-
-  var selectedProject: RegisteredProject? {
-    registry.selection.flatMap(registry.project)
-  }
-
-  /// 登録済みで到達可能な全 Project のモデル。後続の Overview / 通知はここから worktree 一覧を引く。
-  var availableModels: [AppModel] {
-    registry.projects.compactMap { project in
-      guard case .available(let model) = slots[project.commonDirectory] else { return nil }
-      return model
-    }
   }
 
   /// すぐ返る。`AppModel.run()` と同じく view の `.task` の寿命に乗せない (Issue #238)。
@@ -177,8 +159,7 @@ final class ProjectsModel: ObservableObject {
     }
   }
 
-  /// `--project` と「Project を追加…」の両方の入口。重複なら既存を選択する。
-  func register(directory: URL) async {
+  func register(directory: URL, in windowID: ProjectWindowID? = nil) async {
     let project: RegisteredProject
     do {
       project = try await resolver.resolve(directory: directory)
@@ -187,7 +168,7 @@ final class ProjectsModel: ObservableObject {
       return
     }
 
-    switch registry.register(project) {
+    switch registry.register(project, in: windowID) {
     case .added:
       slots[project.commonDirectory] = makeAvailableSlot(for: project)
     case .alreadyRegistered:
@@ -209,12 +190,7 @@ final class ProjectsModel: ObservableObject {
     }
     registry.reselect(selectable: isSelectable)
     save()
-  }
-
-  func select(_ commonDirectory: WorktreeIdentity) {
-    guard isSelectable(commonDirectory) else { return }
-    registry.select(commonDirectory)
-    save()
+    presentRegisteredProject(project.commonDirectory)
   }
 
   func agentCommand(for project: WorktreeIdentity) -> String? {
@@ -258,22 +234,28 @@ final class ProjectsModel: ObservableObject {
   /// 一覧から外すだけで、repository・tmux session・アプリ内データには触れない (設計書 §16.1)。
   /// その Project の端末は view ごと破棄され、tmux client が detach する。
   func unregister(_ commonDirectory: WorktreeIdentity) {
+    if pendingUnregister?.id == commonDirectory { dismissUnregister() }
     if case .available(let model) = slots[commonDirectory] {
       model.stop()
     }
     slots[commonDirectory] = nil
-    registry.unregister(commonDirectory)
-    registry.reselect(selectable: isSelectable)
-    save()
+    var updated = registry
+    updated.unregister(commonDirectory)
+    updated.reselect(selectable: isSelectable)
+    updateWindowRegistry(updated)
+    navigator.projectWindows.reconcile()
   }
 
   /// 確認に出す session と保存データを済ませてからダイアログを出す。結果が揃う前に出すと、
   /// 本文に載せる session 一覧が確認後に変わる。
-  func requestUnregister(_ commonDirectory: WorktreeIdentity) async {
+  func requestUnregister(_ commonDirectory: WorktreeIdentity, bringToFront: Bool = false) async {
     guard let project = registry.project(commonDirectory) else { return }
     let review = await makeUnregisterReview(for: project)
     guard registry.project(commonDirectory) != nil else { return }
     pendingUnregister = review
+    if bringToFront {
+      navigator.presentProjectWindow(unregisterWindow(for: commonDirectory))
+    }
   }
 
   func dismissUnregister() {
@@ -423,6 +405,16 @@ final class ProjectsModel: ObservableObject {
     let model = AppModel(project: project, dependencies: dependencies, notifier: notifier)
     model.run()
     return .available(model)
+  }
+
+  func updateWindowRegistry(_ updated: ProjectRegistry) {
+    guard registry != updated else { return }
+    let removed = Set(registry.windows.map(\.id)).subtracting(updated.windows.map(\.id))
+    registry = updated
+    for id in removed {
+      navigator.projectWindows.removePreferences(for: id)
+    }
+    save()
   }
 
   private func save() {

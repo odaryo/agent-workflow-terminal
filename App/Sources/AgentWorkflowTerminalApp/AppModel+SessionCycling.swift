@@ -37,7 +37,7 @@ extension AppModel {
 
 extension ProjectsModel {
   func selectAdjacentSession(forward: Bool) {
-    let sessions = availableModels.flatMap { model in
+    let sessions = availableModels(in: lastUsedWindowID).flatMap { model in
       model.sessionCycleOrder.map { (model: model, key: $0) }
     }
     guard
@@ -48,7 +48,7 @@ extension ProjectsModel {
       return
     }
     if selectedModel !== destination.model {
-      select(destination.model.project.commonDirectory)
+      select(destination.model.project.commonDirectory, bringToFront: false)
     }
     destination.model.select(next)
     destination.model.paneObservations.requestTerminalFocus()

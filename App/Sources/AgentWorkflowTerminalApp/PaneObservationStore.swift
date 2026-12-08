@@ -73,7 +73,7 @@ final class PaneObservationStore: ObservableObject {
   }
 
   @Published private(set) var observed: [TerminalSessionKey: Observed] = [:]
-  /// 値に意味は無く、変わったことが「メイン window の端末へフォーカスを戻せ」を表す。
+  /// Bool では要求が続いたときに区別できないため、Project を表示する端末への要求ごとに値を変える。
   @Published private(set) var terminalFocusRequest = 0
 
   /// `nil` は tmux を使えない起動。

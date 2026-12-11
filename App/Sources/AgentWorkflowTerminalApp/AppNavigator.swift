@@ -27,7 +27,10 @@ final class AppNavigator: ObservableObject {
     _ id: ProjectWindowID, using action: OpenWindowAction? = nil,
     ignoringOtherApps: Bool = false
   ) {
-    NSApp.unhideWithoutActivation()
+    // アクティブ中は、表示中でもこの呼び出しで全ウィンドウが他のアプリより前に出る (macOS 27.0.1 で実測、#1039)。
+    if NSApp.isHidden {
+      NSApp.unhideWithoutActivation()
+    }
     if let window = projectWindows.window(for: id) {
       if window.isMiniaturized {
         window.deminiaturize(nil)

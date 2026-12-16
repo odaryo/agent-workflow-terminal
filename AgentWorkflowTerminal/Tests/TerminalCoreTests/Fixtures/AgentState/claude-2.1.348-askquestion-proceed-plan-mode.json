@@ -1,0 +1,21 @@
+{
+  "expectedState": "question",
+  "acceptableStates": [
+    "question"
+  ],
+  "note": "plan mode 中の AskUserQuestion で、質問文が `Would you like to proceed?` である。区切りと見出しの間に `Planning: <plan ファイル>` の行が入る。 Issue #1042 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1042` に置き換えた (plain と styled の両方)。pane title は採っていない。",
+  "source": "claude-2.1.348-askquestion-proceed-plan-mode (#1042 の採取 frames/askq-proceed-plan)",
+  "paneTitle": "",
+  "agentVersion": "2.1.348 (Claude Code)",
+  "tmuxVersion": "tmux 3.8",
+  "os": "macOS 27.0.1 (26A434) arm64",
+  "capturedAt": "2026-12-16",
+  "processNames": [
+    "claude",
+    "caffeinate"
+  ],
+  "captureCommand": "tmux -L <隔離 socket> capture-pane -p / capture-pane -e -p (160x40)",
+  "secondsSinceScreenChange": 2.0,
+  "screen": "\n  Yes, I trust this folder\n\n  enter to confirm · esc to cancel\n\n✻ Cooked for 1m 3s · done 4:55 PM\n\n❯ ASKQPROCEED: ask.\n\n⏺ Answered Claude's questions:\n  ⎿  · Would you like to proceed? → Yes\n\n⏺ OK.\n\n✻ Crunched for 0s · done 4:57 PM\n\n❯ ASKQDOYOU: ask.\n\n⏺ Answered Claude's questions:\n  ⎿  · Do you want to use Redis for the cache? → Yes\n\n⏺ OK.\n\n✻ Cogitated for 0s · done 4:57 PM\n\n❯ ASKQPROCEED: ask in plan mode.\n\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Planning: /private/tmp/awt1042/config/plans/planexit-make-a-plan-lively-sunbeam.md\n\n  Ask · Proceed\n\n  Would you like to proceed?\n  ❯ 1. Yes\n       go\n    2. No\n       stop\n    3. Type something else\n\n  ↑/↓ to navigate · enter to select · esc to cancel\n",
+  "styledScreen": "\n  Yes, I trust this folder\n\n  enter to confirm · esc to cancel\n\n\u001b[38;5;248m✻\u001b[39m \u001b[38;5;248mCooked for 1m 3s · done 4:55 PM\u001b[39m\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231mASKQPROCEED: ask.\u001b[39m\n\u001b[49m\n\u001b[38;5;248m⏺\u001b[39m Answered Claude's questions:\n\u001b[38;5;248m  ⎿  · Would you like to proceed? → Yes\u001b[39m\n\n\u001b[38;5;231m⏺\u001b[39m OK.\n\n\u001b[38;5;248m✻\u001b[39m \u001b[38;5;248mCrunched for 0s · done 4:57 PM\u001b[39m\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231mASKQDOYOU: ask.\u001b[39m\n\n\u001b[38;5;248m\u001b[49m⏺\u001b[39m Answered Claude's questions:\n\u001b[38;5;248m  ⎿  · Do you want to use Redis for the cache? → Yes\u001b[39m\n\n\u001b[38;5;231m⏺\u001b[39m OK.\n\n\u001b[38;5;248m✻\u001b[39m \u001b[38;5;248mCogitated for 0s · done 4:57 PM\u001b[39m\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231mASKQPROCEED: ask in plan mode.\u001b[39m\n\n\u001b[49m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  \u001b[38;5;248mPlanning: /private/tmp/awt1042/config/plans/planexit-make-a-plan-lively-sunbeam.md\u001b[39m\n\n  \u001b[1mAsk\u001b[0m\u001b[38;5;248m · \u001b[39mProceed\n\n  Would you like to proceed?\n  \u001b[38;5;153m❯\u001b[39m \u001b[38;5;248m1.\u001b[39m \u001b[38;5;153mYes\u001b[39m\n       \u001b[38;5;248mgo\u001b[39m\n    \u001b[38;5;248m2.\u001b[39m No\n       \u001b[38;5;248mstop\u001b[39m\n    \u001b[38;5;248m3. Type something else\u001b[39m\n\n  \u001b[38;5;248m↑/↓ to navigate · enter to select · esc to cancel\u001b[39m\n"
+}

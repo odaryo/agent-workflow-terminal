@@ -1,0 +1,20 @@
+{
+  "expectedState": "permission",
+  "acceptableStates": [
+    "permission"
+  ],
+  "note": "起動時の信頼確認。新しいディレクトリで、onboarding (テーマ・API キーの確認・Security notes) を進めた直後。操作案内は `enter to confirm · esc to cancel`。 Issue #1042 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1042` に置き換えた (plain と styled の両方)。pane title は採っていない。",
+  "source": "claude-2.1.348-trust-prompt (#1042 の採取 frames/trust)",
+  "paneTitle": "",
+  "agentVersion": "2.1.348 (Claude Code)",
+  "tmuxVersion": "tmux 3.8",
+  "os": "macOS 27.0.1 (26A434) arm64",
+  "capturedAt": "2026-12-16",
+  "processNames": [
+    "claude"
+  ],
+  "captureCommand": "tmux -L <隔離 socket> capture-pane -p / capture-pane -e -p (160x40)",
+  "secondsSinceScreenChange": 2.0,
+  "screen": "\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n Accessing workspace:\n\n /private/tmp/awt1042/work-trust\n\n Quick safety check: Is this a project you created or one you trust? (Like your own code, a well-known open source project, or work from your team). If not,\n take a moment to review what's in this folder first.\n\n Claude Code'll be able to read, edit, and execute files here.\n\n Files here can run code and change settings without asking. Security guide: https://code.claude.com/docs/en/security\n\n ❯ No, exit\n   Yes, I trust this folder\n\n enter to confirm · esc to cancel\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+  "styledScreen": "\n\u001b[38;5;220m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m \u001b[1m\u001b[38;5;220mAccessing\u001b[0m \u001b[1m\u001b[38;5;220mworkspace:\u001b[0m\n\n \u001b[1m/private/tmp/awt1042/work-trust\u001b[0m\n\n Quick safety check: Is this a project you created or one you trust? (Like your own code, a well-known open source project, or work from your team). If not,\n take a moment to review what's in this folder first.\n\n Claude Code'll be able to read, edit, and execute files here.\n\n Files here can run code and change settings without asking. \u001b[38;5;248m\u001b]8;id=zaxmda;https://code.claude.com/docs/en/security\u001b\\Security guide: https://code.claude.com/docs/en/security\u001b[39m\u001b]8;;\u001b\\\n\n \u001b[38;5;153m❯\u001b[39m \u001b[38;5;153mNo,\u001b[39m \u001b[38;5;153mexit\u001b[39m\n   Yes, I trust this folder\n\n \u001b[38;5;248menter\u001b[39m \u001b[38;5;248mto\u001b[39m \u001b[38;5;248mconfirm\u001b[39m \u001b[38;5;248m·\u001b[39m \u001b[38;5;248mesc\u001b[39m \u001b[38;5;248mto\u001b[39m \u001b[38;5;248mcancel\u001b[39m\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+}

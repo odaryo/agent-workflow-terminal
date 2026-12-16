@@ -1,7 +1,7 @@
 import Foundation
 
-/// Claude Code 2.1.259 / 2.1.319 の画面と出力活動の実測だけを使う
-/// (Spikes/gate3/README.md §3、§6.1、§11)。title は状態信号として使わない。
+/// Claude Code 2.1.259 / 2.1.263 / 2.1.319 / 2.1.348 の画面と出力活動の実測だけを使う
+/// (Spikes/gate3/README.md §3、§6.1、§11、Issue #1042)。title は状態信号として使わない。
 public struct ClaudeCodeAdapter: AgentAdapter {
   // Gate 3 §3.4 の working p90 は 1.01 秒。2 秒へ緩めると permission を working に
   // 倒すため、実測表で危険側の誤判定が 0 の 1.0 秒を境界にする。
@@ -55,6 +55,9 @@ public struct ClaudeCodeAdapter: AgentAdapter {
 
   private static func promptState(_ screen: String) -> AgentState? {
     let lines = screen.split(separator: "\n", omittingEmptySubsequences: false)
+    if hasAskQuestionPrompt(in: lines) {
+      return .question
+    }
     if screen.contains("Do you want to ") || screen.contains("Esc to cancel · Tab to amend")
       || hasTrustPrompt(screen),
       hasActivePrompt(
@@ -78,6 +81,37 @@ public struct ClaudeCodeAdapter: AgentAdapter {
     return nil
   }
 
+  // Issue #1042: trust と同じ操作案内が出るため Ask の見出しを使う。
+  // plan mode では区切りとの間に Planning: 行が入る。
+  private static func hasAskQuestionPrompt(in lines: [Substring]) -> Bool {
+    guard
+      let headingIndex = lines.lastIndex(where: {
+        $0.range(of: #"^  Ask(?: · \S|  +\S)"#, options: .regularExpression) != nil
+      })
+    else { return false }
+
+    let bodyStartIndex = headingIndex + 1
+    let trimmedLines = lines.map { $0.trimmingCharacters(in: .whitespaces) }
+    // Issue #1042: 狭い幅では `esc to cancel` 自体が複数行に割れる。
+    guard
+      let footerIndex = trimmedLines[bodyStartIndex...].indices.last(where: { index in
+        guard !trimmedLines[index].isEmpty else { return false }
+        return trimmedLines[max(bodyStartIndex, index - 2)...index]
+          .filter { !$0.isEmpty }.joined(separator: " ").hasSuffix("esc to cancel")
+      })
+    else { return false }
+
+    let bodyRange = bodyStartIndex..<footerIndex
+    let followingLines = lines[(footerIndex + 1)...]
+    return !hasInputPromptOrDone(lines[bodyRange])
+      && !hasInputPromptOrDone(followingLines)
+      && !lines[bodyRange].contains(where: isRuleLine)
+      && !followingLines.contains(where: isRuleLine)
+      && trimmedLines[bodyRange].contains(where: {
+        $0.range(of: #"^(?:❯ +)?\d+\. "#, options: .regularExpression) != nil
+      })
+  }
+
   // Issue #645、設計書 §12.6・§12.8: 応答本文にも確認画面の文言が引用されるため、文言だけでは判断待ちにしない。
   private static func hasActivePrompt(in lines: [Substring], containing texts: [String]) -> Bool {
     guard
@@ -85,7 +119,17 @@ public struct ClaudeCodeAdapter: AgentAdapter {
         texts.contains { line.contains($0) }
       })
     else { return false }
-    return !hasInputPromptOrDone(lines.dropFirst(index + 1))
+    let followingLines = lines.dropFirst(index + 1)
+    return !hasInputPromptOrDone(followingLines)
+      && !followingLines.contains(where: isRuleLine)
+  }
+
+  // Issue #1042: 2.1.348 のダイアログと picker は `▔` の上辺、許可は `─` の区切りで始まるので、
+  // この行より上の文言は後から開いた画面のものではない (本文の引用か、旧版の質問の中の区切りの上)。
+  private static func isRuleLine(_ line: Substring) -> Bool {
+    let trimmed = line.trimmingCharacters(in: .whitespaces)
+    guard let first = trimmed.first, first == "─" || first == "▔" else { return false }
+    return trimmed.allSatisfy { $0 == first }
   }
 
   private static func hasInputPromptOrDone(_ lines: ArraySlice<Substring>) -> Bool {
@@ -99,7 +143,9 @@ public struct ClaudeCodeAdapter: AgentAdapter {
   // 画面変化による Working より優先する。文中の部分一致を避け、採取した行に限定する。
   private static func hasTrustPrompt(_ screen: String) -> Bool {
     let lines = screen.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
-    return lines.contains("Enter to confirm · Esc to cancel")
+    return
+      (lines.contains("Enter to confirm · Esc to cancel")
+      || lines.contains("enter to confirm · esc to cancel"))
       && (lines.contains("Yes, I trust this folder")
         || lines.contains("❯ Yes, I trust this folder")
         || lines.contains("Claude Code'll be able to read, edit, and execute files here."))

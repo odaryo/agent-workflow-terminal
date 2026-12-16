@@ -1,0 +1,21 @@
+{
+  "expectedState": "completed",
+  "acceptableStates": [
+    "completed"
+  ],
+  "note": "応答本文に、新しい質問・trust 画面の文言 (`Ask · Color`、`↑/↓ to navigate · enter to select · esc to cancel`、`enter to confirm · esc to cancel` など) を引用して完了した画面。下に完了行と入力欄がある。 Issue #1042 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1042` に置き換えた (plain と styled の両方)。pane title は採っていない。",
+  "source": "claude-2.1.348-quoted-prompts-in-reply (#1042 の採取 frames/quoted-body)",
+  "paneTitle": "",
+  "agentVersion": "2.1.348 (Claude Code)",
+  "tmuxVersion": "tmux 3.8",
+  "os": "macOS 27.0.1 (26A434) arm64",
+  "capturedAt": "2026-12-16",
+  "processNames": [
+    "claude",
+    "caffeinate"
+  ],
+  "captureCommand": "tmux -L <隔離 socket> capture-pane -p / capture-pane -e -p (160x40)",
+  "secondsSinceScreenChange": 2.0,
+  "screen": "\n\n✻ Crunched for 0s · done 4:50 PM\n\n❯ PLANEXIT: plan once more.\n  ⎿  Rejected Claude's plan:\n     ╭────────────────────────╮\n     │ Plan                   │\n     │                        │\n     │ 1. Create notes.txt    │\n     │ 2. Write hello into it │\n     ╰────────────────────────╯\n\n❯ QUOTEBODY: show me the prompt wording.\n\n⏺ OK.\n\n✻ Crunched for 0s · done 4:51 PM\n\n❯ QUOTEBODY: show me the wording.\n\n⏺ The new prompts look like this:\n\n    Ask · Color\n    Which color do you prefer?\n    ❯ 1. Red\n      2. Blue\n      3. Type something else\n    ↑/↓ to navigate · enter to select · esc to cancel\n    ↑/↓ to navigate · enter to submit · ctrl+g to edit in Vim · esc to cancel\n\n   Yes, I trust this folder\n   enter to confirm · esc to cancel\n\n✻ Churned for 0s · done 4:51 PM\n\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n❯ \n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  ⏸ manual mode on · ? for shortcuts\n",
+  "styledScreen": "\n\n\u001b[38;5;248m✻\u001b[39m \u001b[38;5;248mCrunched for 0s · done 4:50 PM\u001b[39m\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231mPLANEXIT: plan once more.\u001b[39m\n\u001b[38;5;248m\u001b[49m  ⎿  Rejected Claude's plan:\u001b[39m\n     \u001b[38;5;73m╭────────────────────────╮\u001b[39m\n     \u001b[38;5;73m│\u001b[39m \u001b[1;3;4mPlan\u001b[0m                   \u001b[38;5;73m│\u001b[39m\n     \u001b[38;5;73m│\u001b[39m                        \u001b[38;5;73m│\u001b[39m\n     \u001b[38;5;73m│\u001b[39m 1. Create notes.txt    \u001b[38;5;73m│\u001b[39m\n     \u001b[38;5;73m│\u001b[39m 2. Write hello into it \u001b[38;5;73m│\u001b[39m\n     \u001b[38;5;73m╰────────────────────────╯\u001b[39m\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231mQUOTEBODY: show me the prompt wording.\u001b[39m\n\n\u001b[38;5;231m\u001b[49m⏺\u001b[39m OK.\n\n\u001b[38;5;248m✻\u001b[39m \u001b[38;5;248mCrunched for 0s · done 4:51 PM\u001b[39m\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231mQUOTEBODY: show me the wording.\u001b[39m\n\u001b[49m\n\u001b[38;5;231m⏺\u001b[39m The new prompts look like this:\n\n    Ask · Color\n    Which color do you prefer?\n    ❯ 1. Red\n      2. Blue\n      3. Type something else\n    ↑/↓ to navigate · enter to select · esc to cancel\n    ↑/↓ to navigate · enter to submit · ctrl+g to edit in Vim · esc to cancel\n\n   Yes, I trust this folder\n   enter to confirm · esc to cancel\n\n\u001b[38;5;248m✻\u001b[39m \u001b[38;5;248mChurned for 0s · done 4:51 PM\u001b[39m\n\n\u001b[38;5;244m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m❯ \u001b[7m \u001b[0m\n\u001b[38;5;244m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m  \u001b[38;5;248m⏸ manual mode on · ? for shortcuts\u001b[39m\n"
+}

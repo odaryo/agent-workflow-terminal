@@ -1852,6 +1852,17 @@ Question文言(`Enter to select ·`と`Type something.`)は、該当文言を含
 NBSPの入力欄(`❯\u{00A0}`で始まる行)も完了行(`·\s*done\s+\d`)も無いときだけ判断待ちとする。
 応答本文に引用された確認画面を判断待ちと取り違えないためである(Issue #645)。
 
+Claude Code 2.1.348では文言が変わった(Issue #1042。変わった版は2.1.319より後、2.1.346以前としか分からない)。
+trust promptの操作案内は`enter to confirm · esc to cancel`になり、旧版の行と同じに扱う。
+AskUserQuestionの操作案内は形ごとに違い(`enter to select`・`enter to submit`・`space to toggle`・
+`enter to confirm`。狭い幅では`↑/↓ to navigate`が出ず、`esc to cancel`も2行に割れる)、
+`enter to confirm · esc to cancel`はtrust promptやplan承認と同じ文言なので、全形に共通する列2の見出し
+(`  Ask · <header>`、複数問では`  Ask  <header>   …   Submit`)を使う。見出しより下に`esc to cancel`で
+終わる操作案内(2行以上に割れたものはつないで見る)と選択肢の行(`❯ 1. `・`2. `)があり、見出しと操作案内の
+間に`─`や`▔`だけの行(許可・plan承認・pickerの上辺)も入力欄も完了行も無く、操作案内より下に入力欄も
+完了行も無いときにQuestionとする。質問文が`Would you like to proceed?`や`Do you want to …`でも
+Questionにするため、この判定は許可とplan承認より先に行う。
+
 Codexは前後の空白を除いた行で比較し、`1. Trust and continue`または`› 1. Trust and continue`に
 完全一致する最後の行より下に、`› `で始まり`› <数字>. `で始まらない行も、`Worked for `で始まる行も
 無いことを条件にして、引用された確認画面を除外する(Issue #645)。選択肢のカーソルも`› `で始まるため、

@@ -1,0 +1,20 @@
+{
+  "expectedState": "permission",
+  "acceptableStates": [
+    "permission"
+  ],
+  "note": "応答本文に `Ask · Color` と質問の操作案内を列 2 で引用し、同じ応答の ExitPlanMode で `Exit plan mode?` の承認が出た。承認の上辺は `▔` の行で、`─` の区切りは無い。 Issue #1042 のレビューで、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1042` に置き換えた (plain と styled の両方)。pane title と processNames は採っていない。processNames は adapter の最小の検出対象を入れた。",
+  "source": "claude-2.1.348-plan-exit-below-quoted-question (#1042 のレビューの採取 frames/planquote)",
+  "paneTitle": "",
+  "agentVersion": "2.1.348 (Claude Code)",
+  "tmuxVersion": "tmux 3.8",
+  "os": "macOS 27.0.1 (26A434) arm64",
+  "capturedAt": "2026-12-16",
+  "processNames": [
+    "claude"
+  ],
+  "captureCommand": "tmux -L <隔離 socket> capture-pane -p / capture-pane -e -p (幅 160)",
+  "secondsSinceScreenChange": 2.0,
+  "screen": "\n ▐▛███▛█   Claude Code v2.1.348\n▝▜██████▀  Opus 5.5 · API Usage Billing\n ▝▝   ▝▝   /private/tmp/awt1042/work\n\n\n❯ /clear\n\n❯ PLANQUOTE: plan.\n\n⏺ Here is the screen you asked about:\n\n  Ask · Color\n\n  Which color do you prefer?\n\n  ❯ 1. Red\n\n  2. Blue\n\n  ↑/↓ to navigate · enter to select · esc to cancel\n\n\n\n\n\n\n\n\n\n\n▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔\n   Exit plan mode?\n\n   Claude wants to exit plan mode\n\n   ❯ 1. Yes, and switch to default (ask each time) for this session\n     2. No\n\n   enter to confirm · esc to cancel\n",
+  "styledScreen": "\n\u001b[38;5;174m ▐\u001b[48;5;16m▛███▛█\u001b[39m\u001b[49m   \u001b[1mClaude Code\u001b[0m \u001b[38;5;248mv2.1.348\u001b[39m\n\u001b[38;5;174m▝▜\u001b[48;5;16m█████\u001b[49m█▀\u001b[39m  \u001b[38;5;248mOpus 5.5 · API Usage Billing\u001b[39m\n\u001b[38;5;174m ▝▝   ▝▝ \u001b[39m  \u001b[38;5;248m/private/tmp/awt1042/work\u001b[39m\n\n\n\u001b[38;5;248m\u001b[48;5;236m❯\u001b[39m \u001b[38;5;231m/clear\u001b[39m\n\n\u001b[38;5;248m❯ \u001b[38;5;231mPLANQUOTE: plan.\u001b[39m\n\u001b[49m\n\u001b[38;5;231m⏺\u001b[39m Here is the screen you asked about:\n\n  Ask · Color\n\n  Which color do you prefer?\n\n  ❯ 1. Red\n\n  2. Blue\n\n  ↑/↓ to navigate · enter to select · esc to cancel\n\n\n\n\n\n\n\n\n\n\n\u001b[38;5;153m▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔\n\u001b[39m   \u001b[1m\u001b[38;5;153mExit plan mode?\u001b[0m\n\n   Claude wants to exit plan mode\n\n   \u001b[38;5;153m❯\u001b[39m \u001b[38;5;248m1. \u001b[38;5;153mYes, and switch to \u001b[1mdefault (ask each time)\u001b[0m\u001b[38;5;153m for this session\u001b[39m\n     \u001b[38;5;248m2. \u001b[39mNo\n\n   \u001b[38;5;248menter to confirm · esc to cancel\u001b[39m\n"
+}

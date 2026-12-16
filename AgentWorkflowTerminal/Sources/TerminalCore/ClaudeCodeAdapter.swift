@@ -64,7 +64,7 @@ public struct ClaudeCodeAdapter: AgentAdapter {
         in: lines,
         containing: [
           "Do you want to ", "Esc to cancel · Tab to amend", "Enter to confirm · Esc to cancel",
-          "enter to confirm · esc to cancel", "Yes, I trust this folder",
+          "Yes, I trust this folder",
           "Claude Code'll be able to read, edit, and execute files here.",
         ])
     {
@@ -87,18 +87,28 @@ public struct ClaudeCodeAdapter: AgentAdapter {
     guard
       let headingIndex = lines.lastIndex(where: {
         $0.range(of: #"^  Ask(?: · \S|  +\S)"#, options: .regularExpression) != nil
+      })
+    else { return false }
+
+    let bodyStartIndex = headingIndex + 1
+    let trimmedLines = lines.map { $0.trimmingCharacters(in: .whitespaces) }
+    // Issue #1042: 狭い幅では `esc to cancel` 自体が複数行に割れる。
+    guard
+      let footerIndex = trimmedLines[bodyStartIndex...].indices.last(where: { index in
+        guard !trimmedLines[index].isEmpty else { return false }
+        return trimmedLines[max(bodyStartIndex, index - 2)...index]
+          .filter { !$0.isEmpty }.joined(separator: " ").hasSuffix("esc to cancel")
       }),
-      let footerIndex = lines[(headingIndex + 1)...].lastIndex(where: {
-        $0.trimmingCharacters(in: .whitespaces).hasSuffix("esc to cancel")
-      }),
+      !hasInputPromptOrDone(lines[bodyStartIndex..<footerIndex]),
       !hasInputPromptOrDone(lines[(footerIndex + 1)...])
     else { return false }
 
-    let body = lines[(headingIndex + 1)..<footerIndex].map {
-      $0.trimmingCharacters(in: .whitespaces)
-    }
-    // 応答本文の引用と後続の許可画面を一つの質問として拾わないよう、区切りで除外する。
-    return !body.contains(where: { !$0.isEmpty && $0.allSatisfy { $0 == "─" } })
+    let body = trimmedLines[bodyStartIndex..<footerIndex]
+    // Issue #1042: plan 承認と picker の上辺には `▔` が使われる。
+    return !body.contains(where: { line in
+      guard let first = line.first, first == "─" || first == "▔" else { return false }
+      return line.allSatisfy { $0 == first }
+    })
       && body.contains(where: {
         $0.range(of: #"^(?:❯ +)?\d+\. "#, options: .regularExpression) != nil
       })

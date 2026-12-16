@@ -24,6 +24,7 @@ struct ClaudeCodeAdapterPromptTests {
     arguments: [
       "claude-2.1.348-quoted-prompts-in-reply",
       "claude-2.1.348-quoted-prompts-streaming",
+      "claude-2.1.348-model-picker-below-quoted-question",
     ], [nil, 0.5] as [TimeInterval?]
   )
   func quotedPromptsDoNotRequireAttention(fileName: String, elapsed: TimeInterval?) throws {
@@ -66,6 +67,26 @@ struct ClaudeCodeAdapterPromptTests {
   func questionWithoutNavigationIsNotQuestion() throws {
     let fixture = try loadFixture(named: "claude-2.1.348-askquestion")
     let screen = fixture.screen.replacingOccurrences(of: navigationLine, with: "")
+    try #require(screen != fixture.screen)
+    #expect(classify(fixture, elapsed: 2.0, screen: screen) != "question")
+  }
+
+  @Test("選択肢の行が無い質問の見出しは Question にしない")
+  func questionWithoutChoicesIsNotQuestion() throws {
+    let fixture = try loadFixture(named: "claude-2.1.348-askquestion")
+    let choiceLines = ["  ❯ 1. Red\n", "    2. Blue\n", "    3. Type something else\n"]
+    let screen = choiceLines.reduce(fixture.screen) { screen, line in
+      screen.replacingOccurrences(of: line, with: "")
+    }
+    try #require(screen != fixture.screen)
+    #expect(classify(fixture, elapsed: 2.0, screen: screen) != "question")
+  }
+
+  @Test("列 4 の質問の見出しは Question にしない")
+  func questionWithIndentedHeadingIsNotQuestion() throws {
+    let fixture = try loadFixture(named: "claude-2.1.348-askquestion")
+    let screen = fixture.screen.replacingOccurrences(
+      of: "  Ask · Color\n", with: "    Ask · Color\n")
     try #require(screen != fixture.screen)
     #expect(classify(fixture, elapsed: 2.0, screen: screen) != "question")
   }

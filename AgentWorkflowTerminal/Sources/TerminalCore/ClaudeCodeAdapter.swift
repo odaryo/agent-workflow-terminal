@@ -124,7 +124,8 @@ public struct ClaudeCodeAdapter: AgentAdapter {
       && !followingLines.contains(where: isRuleLine)
   }
 
-  // Issue #1042: `▔` はダイアログや picker の上辺で、それより上のプロンプト文言は本文の引用。
+  // Issue #1042: 2.1.348 のダイアログと picker は `▔` の上辺、許可は `─` の区切りで始まるので、
+  // この行より上の文言は後から開いた画面のものではない (本文の引用か、旧版の質問の中の区切りの上)。
   private static func isRuleLine(_ line: Substring) -> Bool {
     let trimmed = line.trimmingCharacters(in: .whitespaces)
     guard let first = trimmed.first, first == "─" || first == "▔" else { return false }

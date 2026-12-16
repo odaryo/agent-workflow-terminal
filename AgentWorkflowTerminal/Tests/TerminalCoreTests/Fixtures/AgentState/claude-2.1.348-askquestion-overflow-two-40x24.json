@@ -1,0 +1,20 @@
+{
+  "expectedState": "question",
+  "acceptableStates": [
+    "question"
+  ],
+  "note": "長い質問2問の AskUserQuestion の1問目。見出しは画面外。 160x40 で開いてから `resize-window` で 40x24 に縮めた。 Issue #1045 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1045` に置き換えた (plain と styled の両方)。pane title は採っていない。",
+  "source": "claude-2.1.348-askquestion-overflow-two-40x24 (#1045 の採取 frames/asltwo-40x24)",
+  "paneTitle": "",
+  "agentVersion": "2.1.348 (Claude Code)",
+  "tmuxVersion": "tmux 3.8",
+  "os": "macOS 27.0.1 (26A434) arm64",
+  "capturedAt": "2026-12-16",
+  "processNames": [
+    "claude"
+  ],
+  "captureCommand": "tmux -L <隔離 socket> capture-pane -p / capture-pane -e -p (40x24)",
+  "secondsSinceScreenChange": 2.0,
+  "screen": "  │ load. Which one should become the\n  │ single implementation going\n  │ forward?\n  ❯ 1. Keep LRU\n       This option changes a large\n       number of things across the\n       codebase and has trade-offs\n       that are worth reading in full\n       before choosing, including\n       migration effort, runtime cost,\n       and operational risk for the\n       team.\n    2. Adopt Redis\n       This option changes a large\n       number of things across the\n       codebase and has trade-offs\n       that are worth reading in full\n       before choosing, including\n       migration effort, runtime cost,\n       and operational risk for the\n       team.\n    3. Type something else\n ↑ 8 more lines\n  enter to select · esc to cancel\n",
+  "styledScreen": "  \u001b[2m│\u001b[0m load. Which one should become the\n  \u001b[2m│\u001b[0m single implementation going\n  \u001b[2m│\u001b[0m forward?\n  \u001b[38;5;153m❯\u001b[39m \u001b[38;5;248m1.\u001b[39m \u001b[38;5;153mKeep LRU\u001b[39m\n       \u001b[38;5;248mThis option changes a large \u001b[39m\n       \u001b[38;5;248mnumber of things across the \u001b[39m\n       \u001b[38;5;248mcodebase and has trade-offs \u001b[39m\n       \u001b[38;5;248mthat are worth reading in full \u001b[39m\n       \u001b[38;5;248mbefore choosing, including \u001b[39m\n       \u001b[38;5;248mmigration effort, runtime cost,\u001b[39m\n       \u001b[38;5;248mand operational risk for the \u001b[39m\n       \u001b[38;5;248mteam.\u001b[39m\n    \u001b[38;5;248m2.\u001b[39m Adopt Redis\n       \u001b[38;5;248mThis option changes a large \u001b[39m\n       \u001b[38;5;248mnumber of things across the \u001b[39m\n       \u001b[38;5;248mcodebase and has trade-offs \u001b[39m\n       \u001b[38;5;248mthat are worth reading in full \u001b[39m\n       \u001b[38;5;248mbefore choosing, including \u001b[39m\n       \u001b[38;5;248mmigration effort, runtime cost,\u001b[39m\n       \u001b[38;5;248mand operational risk for the \u001b[39m\n       \u001b[38;5;248mteam.\u001b[39m\n    \u001b[38;5;248m3. Type something else\u001b[39m\n\u001b[38;5;220m ↑ 8 more lines \u001b[39m\n  \u001b[38;5;248menter to select · esc to cancel\u001b[39m\n"
+}

@@ -1,0 +1,20 @@
+{
+  "expectedState": "permission",
+  "acceptableStates": [
+    "permission"
+  ],
+  "note": "26 列の信頼確認。`Yes, I trust this` / `folder` と `enter to confirm · esc` / `to cancel` がそれぞれ2行に割れ、下に ` Folder: …` がある。 160x40 で開いてから `resize-window` で 26x24 に縮めた。 Issue #1045 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1045` に置き換えた (plain と styled の両方)。pane title は採っていない。",
+  "source": "claude-2.1.348-trust-prompt-narrow-26 (#1045 の採取 frames/trust-26x24)",
+  "paneTitle": "",
+  "agentVersion": "2.1.348 (Claude Code)",
+  "tmuxVersion": "tmux 3.8",
+  "os": "macOS 27.0.1 (26A434) arm64",
+  "capturedAt": "2026-12-16",
+  "processNames": [
+    "claude"
+  ],
+  "captureCommand": "tmux -L <隔離 socket> capture-pane -p / capture-pane -e -p (26x24)",
+  "secondsSinceScreenChange": 2.0,
+  "screen": " created or one you\n trust? (Like your own\n code, a well-known open\n source project, or work\n from your team). If not,\n take a moment to review\n what's in this folder\n first.\n Claude Code'll be able\n to read, edit, and\n execute files here.\n Files here can run code\n and change settings\n without asking.\n Security guide\n\n ❯ No, exit\n   Yes, I trust this\n   folder\n\n enter to confirm · esc\n to cancel\n Folder: /pri…ad/cap/work\n\n",
+  "styledScreen": " created or one you\n trust? (Like your own\n code, a well-known open\n source project, or work\n from your team). If not,\n take a moment to review\n what's in this folder\n first.\n Claude Code'll be able\n to read, edit, and\n execute files here.\n Files here can run code\n and change settings\n without asking.\n \u001b[38;5;248m\u001b]8;id=zaxmda;https://code.claude.com/docs/en/security\u001b\\Security guide\u001b[39m\u001b]8;;\u001b\\\n\n \u001b[38;5;153m❯\u001b[39m \u001b[38;5;153mNo,\u001b[39m \u001b[38;5;153mexit\u001b[39m\n   Yes, I trust this\n   folder\n\n \u001b[38;5;248menter\u001b[39m \u001b[38;5;248mto\u001b[39m \u001b[38;5;248mconfirm\u001b[39m \u001b[38;5;248m·\u001b[39m \u001b[38;5;248mesc\u001b[39m\n \u001b[38;5;248mto\u001b[39m \u001b[38;5;248mcancel\u001b[39m\n \u001b[1mFolder:\u001b[0m \u001b[1m/pri…ad/cap/work\u001b[0m\n\n"
+}

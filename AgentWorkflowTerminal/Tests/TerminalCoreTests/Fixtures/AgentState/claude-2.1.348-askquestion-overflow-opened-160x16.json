@@ -1,0 +1,20 @@
+{
+  "expectedState": "question",
+  "acceptableStates": [
+    "question"
+  ],
+  "note": "長い質問を 160x16 の pane で直接開いた画面 (縮めていない)。` ↑ 3 more lines · +1 more option` がある。 Issue #1045 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1045` に置き換えた (plain と styled の両方)。pane title は採っていない。",
+  "source": "claude-2.1.348-askquestion-overflow-opened-160x16 (#1045 の採取 frames/asklong-open-160x16)",
+  "paneTitle": "",
+  "agentVersion": "2.1.348 (Claude Code)",
+  "tmuxVersion": "tmux 3.8",
+  "os": "macOS 27.0.1 (26A434) arm64",
+  "capturedAt": "2026-12-16",
+  "processNames": [
+    "claude"
+  ],
+  "captureCommand": "tmux -L <隔離 socket> capture-pane -p / capture-pane -e -p (160x16)",
+  "secondsSinceScreenChange": 2.0,
+  "screen": "  │ We found three competing implementations of the cache layer in the repository, each with different invalidation semantics and different failure modes\n  │ under load. Which one should become the single implementation going forward, given the constraints described in the design document?\n  ❯ 1. Keep LRU\n       This option changes a large number of things across the codebase and has trade-offs that are worth reading in full before choosing, including migration\n       effort, runtime cost, and operational risk for the team.\n    2. Adopt Redis\n       This option changes a large number of things across the codebase and has trade-offs that are worth reading in full before choosing, including migration\n       effort, runtime cost, and operational risk for the team.\n    3. Write new\n       This option changes a large number of things across the codebase and has trade-offs that are worth reading in full before choosing, including migration\n       effort, runtime cost, and operational risk for the team.\n  ↓ 4. Defer\n       This option changes a large number of things across the codebase and has trade-offs that are worth reading in full before choosing, including migration\n       effort, runtime cost, and operational risk for the team.\n ↑ 3 more lines · +1 more option\n  ↑/↓ to navigate · enter to select · esc to cancel\n",
+  "styledScreen": "  \u001b[2m│\u001b[0m We found three competing implementations of the cache layer in the repository, each with different invalidation semantics and different failure modes\n  \u001b[2m│\u001b[0m under load. Which one should become the single implementation going forward, given the constraints described in the design document?\n  \u001b[38;5;153m❯\u001b[39m \u001b[38;5;248m1.\u001b[39m \u001b[38;5;153mKeep LRU\u001b[39m\n       \u001b[38;5;248mThis option changes a large number of things across the codebase and has trade-offs that are worth reading in full before choosing, including migration\u001b[39m\n       \u001b[38;5;248meffort, runtime cost, and operational risk for the team.\u001b[39m\n    \u001b[38;5;248m2.\u001b[39m Adopt Redis\n       \u001b[38;5;248mThis option changes a large number of things across the codebase and has trade-offs that are worth reading in full before choosing, including migration\u001b[39m\n       \u001b[38;5;248meffort, runtime cost, and operational risk for the team.\u001b[39m\n    \u001b[38;5;248m3.\u001b[39m Write new\n       \u001b[38;5;248mThis option changes a large number of things across the codebase and has trade-offs that are worth reading in full before choosing, including migration\u001b[39m\n       \u001b[38;5;248meffort, runtime cost, and operational risk for the team.\u001b[39m\n  \u001b[38;5;248m↓\u001b[39m \u001b[38;5;248m4.\u001b[39m Defer\n       \u001b[38;5;248mThis option changes a large number of things across the codebase and has trade-offs that are worth reading in full before choosing, including migration\u001b[39m\n       \u001b[38;5;248meffort, runtime cost, and operational risk for the team.\u001b[39m\n\u001b[38;5;220m ↑ 3 more lines\u001b[38;5;248m · \u001b[38;5;220m+1 more option \u001b[39m\n  \u001b[38;5;248m↑/↓ to navigate · enter to select · esc to cancel\u001b[39m\n"
+}

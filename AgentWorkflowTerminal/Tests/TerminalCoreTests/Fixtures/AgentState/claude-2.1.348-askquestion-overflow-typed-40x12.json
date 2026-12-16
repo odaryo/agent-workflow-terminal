@@ -1,0 +1,20 @@
+{
+  "expectedState": "question",
+  "acceptableStates": [
+    "question"
+  ],
+  "note": "上と同じ質問で `Type something else` へ移って自由記述を打った画面。操作案内が `enter to submit · ctrl+g to edit in` / `Vim · esc to cancel` の2行に割れる。 160x40 で開いてから `resize-window` で 40x12 に縮めた。 Issue #1045 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。画面に採取環境の完全なパスは出ていない (省略か折り返しで割れている)。pane title は採っていない。",
+  "source": "claude-2.1.348-askquestion-overflow-typed-40x12 (#1045 の採取 frames/asklong-typed-40x12)",
+  "paneTitle": "",
+  "agentVersion": "2.1.348 (Claude Code)",
+  "tmuxVersion": "tmux 3.8",
+  "os": "macOS 27.0.1 (26A434) arm64",
+  "capturedAt": "2026-12-16",
+  "processNames": [
+    "claude"
+  ],
+  "captureCommand": "tmux -L <隔離 socket> capture-pane -p / capture-pane -e -p (40x12)",
+  "secondsSinceScreenChange": 2.0,
+  "screen": "  │ in the repository, each with\n  │ different invalidation semantics\n  │ and different failure modes under\n  │ load. Which one should become the\n  │ single implementation going\n  │ forward, given the constraints\n  │ described in the design document?\n  ❯ 5. use a write-through cache with\n       short TTLs\n ↑ 5 more lines · +4 more options\n  enter to submit · ctrl+g to edit in\n  Vim · esc to cancel\n",
+  "styledScreen": "  \u001b[2m│\u001b[0m in the repository, each with\n  \u001b[2m│\u001b[0m different invalidation semantics\n  \u001b[2m│\u001b[0m and different failure modes under\n  \u001b[2m│\u001b[0m load. Which one should become the\n  \u001b[2m│\u001b[0m single implementation going\n  \u001b[2m│\u001b[0m forward, given the constraints\n  \u001b[2m│\u001b[0m described in the design document?\n  \u001b[38;5;153m❯\u001b[39m \u001b[38;5;248m5. \u001b[39muse a write-through cache with\n       short TTLs\u001b[7m \u001b[0m\n\u001b[38;5;220m ↑ 5 more lines\u001b[38;5;248m · \u001b[38;5;220m+4 more options \u001b[39m\n  \u001b[38;5;248menter to submit · ctrl+g to edit in \u001b[39m\n  \u001b[38;5;248mVim · esc to cancel\u001b[39m\n"
+}

@@ -1,0 +1,20 @@
+{
+  "expectedState": "permission",
+  "acceptableStates": [
+    "permission"
+  ],
+  "note": "Bash の許可で Tab を押した (amend) 画面。操作案内は列 1 の ` esc to cancel` だけで、質問の操作案内 (列 2) と字下げ 1 列だけ違う。 160x40 で開いてから `resize-window` で 26x12 に縮めた。 Issue #1045 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。画面に採取環境の完全なパスは出ていない (省略か折り返しで割れている)。pane title は採っていない。 折り返して割れたパスは置き換えられないので、その中の採取環境の番号だけを `000000000000` に置き換えた。",
+  "source": "claude-2.1.348-permission-overflow-amend-26x12 (#1045 の採取 frames/amend-26x12)",
+  "paneTitle": "",
+  "agentVersion": "2.1.348 (Claude Code)",
+  "tmuxVersion": "tmux 3.8",
+  "os": "macOS 27.0.1 (26A434) arm64",
+  "capturedAt": "2026-12-16",
+  "processNames": [
+    "claude"
+  ],
+  "captureCommand": "tmux -L <隔離 socket> capture-pane -p / capture-pane -e -p (26x12)",
+  "secondsSinceScreenChange": 2.0,
+  "screen": "      allow access to /pr\n      ivate/tmp/claude-50\n      1/s/000000000000/sc\n      ratchpad/cap/work\n      from this project\n   3. Yes, and switch to\n      auto mode · auto\n      mode handles these\n      prompts for you\n   4. No\n ↑ 13 more lines\n esc to cancel\n",
+  "styledScreen": "      allow access to \u001b[1m/pr\u001b[0m\n      \u001b[1mivate/tmp/claude-50\u001b[0m\n      \u001b[1m1/s/000000000000/sc\u001b[0m\n      \u001b[1mratchpad/cap/work\u001b[0m\n      from this project\n   \u001b[38;5;248m3. \u001b[39mYes, and switch to\n      auto mode\u001b[38;5;248m · auto \u001b[39m\n      \u001b[38;5;248mmode handles these \u001b[39m\n      \u001b[38;5;248mprompts for you\u001b[39m\n   \u001b[38;5;248m4. \u001b[39mNo\n\u001b[38;5;220m ↑ 13 more lines \u001b[39m\n \u001b[38;5;248mesc to cancel\u001b[39m\n"
+}

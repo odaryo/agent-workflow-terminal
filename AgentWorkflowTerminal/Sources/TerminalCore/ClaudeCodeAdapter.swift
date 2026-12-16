@@ -55,19 +55,23 @@ public struct ClaudeCodeAdapter: AgentAdapter {
 
   private static func promptState(_ screen: String) -> AgentState? {
     let lines = screen.split(separator: "\n", omittingEmptySubsequences: false)
-    if hasAskQuestionPrompt(in: lines) {
+    let overflowColumn = overflowPromptFooterColumn(in: lines)
+    if hasAskQuestionPrompt(in: lines) || overflowColumn == 2 {
       return .question
     }
     if screen.contains("Do you want to ") || screen.contains("Esc to cancel · Tab to amend")
-      || hasTrustPrompt(screen),
+      || hasTrustPrompt(in: lines),
       hasActivePrompt(
         in: lines,
         containing: [
           "Do you want to ", "Esc to cancel · Tab to amend", "Enter to confirm · Esc to cancel",
-          "Yes, I trust this folder",
+          "Yes, I trust",
           "Claude Code'll be able to read, edit, and execute files here.",
         ])
     {
+      return .permission
+    }
+    if overflowColumn == 1 {
       return .permission
     }
     if screen.contains("Enter to select ·") && screen.contains("Type something."),
@@ -79,6 +83,39 @@ public struct ClaudeCodeAdapter: AgentAdapter {
       return .permission
     }
     return nil
+  }
+
+  // Issue #1045: 見出しが画面外に出るため、操作案内の字下げ (質問は 2、許可は 1) が手掛かりになる。
+  // /model と /add-dir も 2 だが ` ↑` の省略行は出ない。
+  // 見出しが隠れると画面全体がダイアログなので、本文の引用や後から開いた画面との区別には全行を見る。
+  // cwd の外の Read の許可では幅に合わせて `One-time Yes only:` の操作案内が切り詰められる (実測では 1 行)。
+  private static func overflowPromptFooterColumn(in lines: [Substring]) -> Int? {
+    guard
+      let markerIndex = lines.lastIndex(where: {
+        $0.range(of: #"^ ↑ \d+ more lines?(?: · |$)"#, options: .regularExpression) != nil
+      }),
+      !lines.contains(where: isRuleLine),
+      !hasInputPromptOrDone(lines[...])
+    else { return nil }
+
+    let footerLines = lines.dropFirst(markerIndex + 1).filter {
+      !$0.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+    guard let firstLine = footerLines.first, footerLines.count <= 3,
+      footerLines.count == 1
+        && firstLine.trimmingCharacters(in: .whitespaces).hasPrefix("One-time Yes only:")
+        || footerLines.map({ $0.trimmingCharacters(in: .whitespaces) })
+          .joined(separator: " ").hasSuffix("esc to cancel")
+    else { return nil }
+
+    let column = firstLine.prefix(while: { $0 == " " }).count
+    guard
+      footerLines.allSatisfy({ line in
+        line.prefix(while: { $0 == " " }).count == column
+          && line.dropFirst(column).first?.isWhitespace == false
+      })
+    else { return nil }
+    return column
   }
 
   // Issue #1042: trust と同じ操作案内が出るため Ask の見出しを使う。
@@ -141,14 +178,21 @@ public struct ClaudeCodeAdapter: AgentAdapter {
 
   // Issue #252、設計書 §12.8: 2.1.319 で採取した trust 画面は選択肢の移動でも変わるため、
   // 画面変化による Working より優先する。文中の部分一致を避け、採取した行に限定する。
-  private static func hasTrustPrompt(_ screen: String) -> Bool {
-    let lines = screen.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+  // Issue #1045: 狭い幅 (実測 18〜33 列) では操作案内や選択肢が 2 行に割れる。16 列では 3 行に割れるので検出しない。
+  private static func hasTrustPrompt(in lines: [Substring]) -> Bool {
+    let trimmedLines = lines.map { $0.trimmingCharacters(in: .whitespaces) }
+    let adjacentLines = zip(trimmedLines, trimmedLines.dropFirst())
+    let joinedLines: [String] = adjacentLines.compactMap { first, second in
+      guard !first.isEmpty, !second.isEmpty else { return nil }
+      return first + " " + second
+    }
+    let candidates = trimmedLines + joinedLines
     return
-      (lines.contains("Enter to confirm · Esc to cancel")
-      || lines.contains("enter to confirm · esc to cancel"))
-      && (lines.contains("Yes, I trust this folder")
-        || lines.contains("❯ Yes, I trust this folder")
-        || lines.contains("Claude Code'll be able to read, edit, and execute files here."))
+      (candidates.contains("Enter to confirm · Esc to cancel")
+      || candidates.contains("enter to confirm · esc to cancel"))
+      && (candidates.contains("Yes, I trust this folder")
+        || candidates.contains("❯ Yes, I trust this folder")
+        || candidates.contains("Claude Code'll be able to read, edit, and execute files here."))
   }
 
   // Issue #632: 2.1.319 の plan 承認は選択肢の移動でも画面が変わるため、

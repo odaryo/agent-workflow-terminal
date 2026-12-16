@@ -1,0 +1,20 @@
+{
+  "expectedState": "permission",
+  "acceptableStates": [
+    "permission"
+  ],
+  "note": "plan ファイルのある長い plan の承認 (plan mode)。plan は ` ↓` 付きで切り詰められ、操作案内は列 3。 160x40 で開いてから `resize-window` で 40x12 に縮めた。 Issue #1045 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。画面に採取環境の完全なパスは出ていない (省略か折り返しで割れている)。pane title は採っていない。",
+  "source": "claude-2.1.348-plan-approval-long-40x12 (#1045 の採取 frames/planlongfile-40x12)",
+  "paneTitle": "",
+  "agentVersion": "2.1.348 (Claude Code)",
+  "tmuxVersion": "tmux 3.8",
+  "os": "macOS 27.0.1 (26A434) arm64",
+  "capturedAt": "2026-12-16",
+  "processNames": [
+    "claude"
+  ],
+  "captureCommand": "tmux -L <隔離 socket> capture-pane -p / capture-pane -e -p (40x12)",
+  "secondsSinceScreenChange": 2.0,
+  "screen": "\n❯ PLANLONGX: plan it.\n▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔\n   Ready to code?\n  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌\n   Migration plan                      ↓\n  ────────────────────────────────────\n   Would you like to proceed?\n   ❯ 1. Yes, and use auto mode\n\n   ctrl+g to edit in Vim ·\n   …s-toucan.md · esc to cancel\n",
+  "styledScreen": "\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231mPLANLONGX: plan it.\u001b[39m\n\u001b[38;5;153m\u001b[49m▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔\n\u001b[39m   \u001b[1m\u001b[38;5;153mReady to code?\u001b[0m\n  \u001b[38;5;239m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌\u001b[39m\n   \u001b[1;3;4mMigration plan\u001b[0m                      \u001b[38;5;248m↓\n\u001b[39m  \u001b[38;5;153m────────────────────────────────────\u001b[39m\n   Would you like to proceed?\n   \u001b[38;5;153m❯\u001b[39m \u001b[38;5;248m1. \u001b[38;5;153mYes, and use auto mode\u001b[39m\n\n   \u001b[38;5;248mctrl+g to edit in Vim · \u001b[39m\n   \u001b[38;5;248m…s-toucan.md · esc to cancel\u001b[39m\n"
+}

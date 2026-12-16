@@ -1,0 +1,20 @@
+{
+  "expectedState": "permission",
+  "acceptableStates": [
+    "permission"
+  ],
+  "note": "cwd の外にある 166 字のパスの Read の許可。`Do you want to proceed?` は画面外で、列 1 の ` ↑ 11 more lines` の下の操作案内は ` One-time Yes only: prom…` に切り詰められ、`esc to cancel` で終わらない。 160x40 で開き、`resize-window` で 26x6 → 26x8 → 26x10 → 26x12 と順に変えて採った。 Issue #1045 のレビューで、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは折り返して割れているので置き換えられず、その中の採取環境の番号だけを `0` に置き換えた (plain と styled の両方)。pane title は採っていない。",
+  "source": "claude-2.1.348-permission-overflow-read-one-time-26x12 (#1045 のレビューの採取 frames/readdeep-26x12)",
+  "paneTitle": "",
+  "agentVersion": "2.1.348 (Claude Code)",
+  "tmuxVersion": "tmux 3.8",
+  "os": "macOS 27.0.1 (26A434) arm64",
+  "capturedAt": "2026-12-16",
+  "processNames": [
+    "claude"
+  ],
+  "captureCommand": "tmux -L <隔離 socket> capture-pane -p / capture-pane -e -p (26x12)",
+  "secondsSinceScreenChange": 2.0,
+  "screen": "      laude-501/s/0000000\n      00000/scratchpad/re\n      vA/outside/aaaaaaaa\n      aaaaaaaaaaaa/bbbbbb\n      bbbbbbbbbbbbbbbbbbb\n      /cccccccccccccccccc\n      cccccccc/dddddddddd\n      dddddddddd during\n      this session\n   3. No\n ↑ 11 more lines\n One-time Yes only: prom…\n",
+  "styledScreen": "      \u001b[1m\u001b[38;5;248mlaude-501/s/0000000\u001b[0m\n      \u001b[1m\u001b[38;5;248m00000/scratchpad/re\u001b[0m\n      \u001b[1m\u001b[38;5;248mvA/outside/aaaaaaaa\u001b[0m\n      \u001b[1m\u001b[38;5;248maaaaaaaaaaaa/bbbbbb\u001b[0m\n      \u001b[1m\u001b[38;5;248mbbbbbbbbbbbbbbbbbbb\u001b[0m\n      \u001b[1m\u001b[38;5;248m/cccccccccccccccccc\u001b[0m\n      \u001b[1m\u001b[38;5;248mcccccccc/dddddddddd\u001b[0m\n      \u001b[1m\u001b[38;5;248mdddddddddd\u001b[0m\u001b[38;5;248m during \u001b[39m\n      \u001b[38;5;248mthis session\u001b[39m\n   \u001b[38;5;248m3. \u001b[39mNo\n\u001b[38;5;220m ↑ 11 more lines \u001b[39m\n \u001b[38;5;220mOne-time Yes only: prom…\u001b[39m\n"
+}

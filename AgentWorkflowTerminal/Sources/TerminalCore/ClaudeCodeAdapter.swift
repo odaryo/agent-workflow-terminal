@@ -65,7 +65,7 @@ public struct ClaudeCodeAdapter: AgentAdapter {
         in: lines,
         containing: [
           "Do you want to ", "Esc to cancel · Tab to amend", "Enter to confirm · Esc to cancel",
-          "Yes, I trust this folder", "Yes, I trust this",
+          "Yes, I trust",
           "Claude Code'll be able to read, edit, and execute files here.",
         ])
     {
@@ -88,6 +88,7 @@ public struct ClaudeCodeAdapter: AgentAdapter {
   // Issue #1045: 見出しが画面外に出るため、操作案内の字下げ (質問は 2、許可は 1) が手掛かりになる。
   // /model と /add-dir も 2 だが ` ↑` の省略行は出ない。
   // 見出しが隠れると画面全体がダイアログなので、本文の引用や後から開いた画面との区別には全行を見る。
+  // cwd の外の Read の許可では幅に合わせて `One-time Yes only:` の操作案内が切り詰められる。
   private static func overflowPromptFooterColumn(in lines: [Substring]) -> Int? {
     guard
       let markerIndex = lines.lastIndex(where: {
@@ -101,8 +102,9 @@ public struct ClaudeCodeAdapter: AgentAdapter {
       !$0.trimmingCharacters(in: .whitespaces).isEmpty
     }
     guard let firstLine = footerLines.first, footerLines.count <= 3,
-      footerLines.map({ $0.trimmingCharacters(in: .whitespaces) })
-        .joined(separator: " ").hasSuffix("esc to cancel")
+      firstLine.trimmingCharacters(in: .whitespaces).hasPrefix("One-time Yes only:")
+        || footerLines.map({ $0.trimmingCharacters(in: .whitespaces) })
+          .joined(separator: " ").hasSuffix("esc to cancel")
     else { return nil }
 
     let column = firstLine.prefix(while: { $0 == " " }).count
@@ -175,7 +177,7 @@ public struct ClaudeCodeAdapter: AgentAdapter {
 
   // Issue #252、設計書 §12.8: 2.1.319 で採取した trust 画面は選択肢の移動でも変わるため、
   // 画面変化による Working より優先する。文中の部分一致を避け、採取した行に限定する。
-  // Issue #1045: 26 列では操作案内と信頼する選択肢がそれぞれ 2 行に割れる。
+  // Issue #1045: 狭い幅 (実測 20〜33 列) では操作案内や選択肢が 2 行に割れる。
   private static func hasTrustPrompt(in lines: [Substring]) -> Bool {
     let trimmedLines = lines.map { $0.trimmingCharacters(in: .whitespaces) }
     let adjacentLines = zip(trimmedLines, trimmedLines.dropFirst())

@@ -3,7 +3,7 @@
   "acceptableStates": [
     "question"
   ],
-  "note": "長い multiSelect の質問で、1つ選んで `Submit` へ移った画面。操作案内は trust や plan 承認と同じ `enter to confirm · esc to cancel` で終わる。 160x40 で開いてから `resize-window` で 80x24 に縮めた。 Issue #1045 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1045` に置き換えた (plain と styled の両方)。pane title は採っていない。",
+  "note": "長い multiSelect の質問で、1つ選んで `Submit` へ移った画面。操作案内は trust や plan 承認と同じ `enter to confirm · esc to cancel` で終わる。 160x40 で開いてから `resize-window` で 80x24 に縮めた。 Issue #1045 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。画面に採取環境の完全なパスは出ていない (省略か折り返しで割れている)。pane title は採っていない。",
   "source": "claude-2.1.348-askquestion-overflow-multiselect-submit-80x24 (#1045 の採取 frames/asklmulti-submit-80x24)",
   "paneTitle": "",
   "agentVersion": "2.1.348 (Claude Code)",

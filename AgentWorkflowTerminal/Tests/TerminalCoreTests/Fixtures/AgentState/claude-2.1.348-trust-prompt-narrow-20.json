@@ -3,7 +3,7 @@
   "acceptableStates": [
     "permission"
   ],
-  "note": "20 列の信頼確認。`Yes, I trust` / `this folder` と `enter to confirm ·` / `esc to cancel` がそれぞれ2行に割れ、下に ` Folder: …` がある。 160x40 で開いてから `resize-window` で 20x12 に縮めた。 Issue #1045 のレビューで、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1045` に置き換えた (plain と styled の両方)。pane title は採っていない。",
+  "note": "20 列の信頼確認。`Yes, I trust` / `this folder` と `enter to confirm ·` / `esc to cancel` がそれぞれ2行に割れ、下に ` Folder: …` がある。 160x40 で開き、`resize-window` で 16x12 → 18x12 → 20x12 と順に変えて採った。 Issue #1045 のレビューで、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。画面のパスは `Folder: /…rk-trust` に省略されているので、置き換えていない。pane title は採っていない。",
   "source": "claude-2.1.348-trust-prompt-narrow-20 (#1045 のレビューの採取 frames/trust-20x12)",
   "paneTitle": "",
   "agentVersion": "2.1.348 (Claude Code)",

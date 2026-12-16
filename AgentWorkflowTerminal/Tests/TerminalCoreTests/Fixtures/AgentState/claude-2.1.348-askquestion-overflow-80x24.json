@@ -3,7 +3,7 @@
   "acceptableStates": [
     "question"
   ],
-  "note": "約 290 字の質問文と約 200 字の説明を持つ選択肢 4 つの AskUserQuestion。見出し `Ask · Cache impl` と質問文の先頭は画面外で、質問文の末尾が `│` 付きで残り、操作案内の直前に列 1 の ` ↑ 7 more lines` がある (Issue #1045 本文の画面)。 160x40 で開いてから `resize-window` で 80x24 に縮めた。 Issue #1045 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1045` に置き換えた (plain と styled の両方)。pane title は採っていない。",
+  "note": "約 290 字の質問文と約 200 字の説明を持つ選択肢 4 つの AskUserQuestion。見出し `Ask · Cache impl` と質問文の先頭は画面外で、質問文の末尾が `│` 付きで残り、操作案内の直前に列 1 の ` ↑ 7 more lines` がある (Issue #1045 本文の画面)。 160x40 で開いてから `resize-window` で 80x24 に縮めた。 Issue #1045 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。画面に採取環境の完全なパスは出ていない (省略か折り返しで割れている)。pane title は採っていない。",
   "source": "claude-2.1.348-askquestion-overflow-80x24 (#1045 の採取 frames/asklong-80x24)",
   "paneTitle": "",
   "agentVersion": "2.1.348 (Claude Code)",

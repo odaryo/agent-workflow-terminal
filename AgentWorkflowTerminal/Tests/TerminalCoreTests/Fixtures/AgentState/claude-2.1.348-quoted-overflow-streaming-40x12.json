@@ -4,7 +4,7 @@
     "unknown",
     "working"
   ],
-  "note": "上と同じ引用を流している最中 (偽 API が応答を止めている)。引用した操作案内の折り返し `  esc to cancel` が列 2 に出る。下に `❯` + NBSP の入力欄と `esc to interrupt` がある。判断待ちにしないことを確かめる fixture で、Working と Unknown を許容する。 160x40 で開いてから `resize-window` で 40x12 に縮めた。 Issue #1045 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1045` に置き換えた (plain と styled の両方)。pane title は採っていない。",
+  "note": "上と同じ引用を流している最中 (偽 API が応答を止めている)。引用した操作案内の折り返し `  esc to cancel` が列 2 に出る。下に `❯` + NBSP の入力欄と `esc to interrupt` がある。判断待ちにしないことを確かめる fixture で、Working と Unknown を許容する。 160x40 で開いてから `resize-window` で 40x12 に縮めた。 Issue #1045 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。画面に採取環境の完全なパスは出ていない (省略か折り返しで割れている)。pane title は採っていない。",
   "source": "claude-2.1.348-quoted-overflow-streaming-40x12 (#1045 の採取 frames/quoteover-streaming-40x12)",
   "paneTitle": "",
   "agentVersion": "2.1.348 (Claude Code)",

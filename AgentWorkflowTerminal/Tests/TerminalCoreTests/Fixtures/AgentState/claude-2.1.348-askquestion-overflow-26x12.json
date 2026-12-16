@@ -3,7 +3,7 @@
   "acceptableStates": [
     "question"
   ],
-  "note": "上と同じ質問。選択肢の行も画面外で、説明の続きと ` ↑ 26 more lines · +4 mor…`、`  esc to cancel` だけが見える。 160x40 で開いてから `resize-window` で 26x12 に縮めた。 Issue #1045 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1045` に置き換えた (plain と styled の両方)。pane title は採っていない。",
+  "note": "上と同じ質問。選択肢の行も画面外で、説明の続きと ` ↑ 26 more lines · +4 mor…`、`  esc to cancel` だけが見える。 160x40 で開いてから `resize-window` で 26x12 に縮めた。 Issue #1045 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。画面に採取環境の完全なパスは出ていない (省略か折り返しで割れている)。pane title は採っていない。",
   "source": "claude-2.1.348-askquestion-overflow-26x12 (#1045 の採取 frames/asklong-26x12)",
   "paneTitle": "",
   "agentVersion": "2.1.348 (Claude Code)",

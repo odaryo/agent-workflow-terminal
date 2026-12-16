@@ -9,6 +9,9 @@ struct ProcessRunnerTruncationTests {
 
   // TERM も PIPE も無視して出力を止める子にする。`exec yes` のままだと読み口が閉じた時点の
   // SIGPIPE で終わり、猶予の後に SIGKILL を送る経路を通らない (#212 のレビューで実測 6.6 ms)。
+  // この trap は子の yes にも引き継がれる。head が先に終わると yes は SIGPIPE で死なず
+  // `yes: stdout: Broken pipe` を stderr へ書き、上限 (stdout と stderr の合計) を食って stdout が
+  // 短くなるので、yes の stderr は捨てる (#1006)。
   @Test("§7.2 上限までの連続した先頭バイトを返し、TERM を無視する子も1秒以内に停止・回収する")
   func truncatesPrefixAndReapsChild() async throws {
     let pidFile = FileManager.default.temporaryDirectory
@@ -21,15 +24,34 @@ struct ProcessRunnerTruncationTests {
         executableURL: URL(fileURLWithPath: "/bin/sh"),
         arguments: [
           "-c",
-          "trap '' TERM PIPE; echo $$ > \"$1\"; /usr/bin/yes 0123456789 | /usr/bin/head -c 70000;"
+          "trap '' TERM PIPE; echo $$ > \"$1\";"
+            + " /usr/bin/yes 0123456789 2>/dev/null | /usr/bin/head -c 70000;"
             + " exec /bin/sleep 5",
           "awt-truncation", pidFile.path,
         ],
         environment: [:], timeout: .seconds(2), outputLimit: limit)
       let expected = String(String(repeating: "0123456789\n", count: 6_000).prefix(limit))
-      #expect(output == .truncated(stdout: expected, stderr: "", limit: limit))
+      // stdout 同士を #expect で比べると、失敗の行が約 143 KB になり GitHub のジョブログから
+      // その後ろが消える (#1006)。#expect は式に現れた String の値を丸ごと出すので、比べる値は
+      // 長さと真偽に束縛し、出力の中身は先頭だけを出す。
+      switch output {
+      case .truncated(let stdout, let stderr, let truncatedAt):
+        #expect(truncatedAt == limit)
+        let stderrIsEmpty = stderr.isEmpty
+        #expect(stderrIsEmpty, "stderr の先頭: \(stderr.prefix(80))")
+        let stdoutByteCount = stdout.utf8.count
+        let expectedByteCount = expected.utf8.count
+        #expect(stdoutByteCount == expectedByteCount)
+        let stdoutMatchesPrefix = stdout == expected
+        #expect(stdoutMatchesPrefix)
+      case .completed(let result):
+        let stdoutBytes = result.stdout.utf8.count
+        let stderrBytes = result.stderr.utf8.count
+        Issue.record(
+          "打ち切られずに完了した: exitCode=\(result.exitCode) stdout=\(stdoutBytes)B stderr=\(stderrBytes)B")
+      }
     } catch {
-      Issue.record("打ち切り結果の代わりにエラー: \(error)")
+      Issue.record("打ち切り結果の代わりにエラー: \(String(describing: error).prefix(200))")
     }
     let elapsed = start.duration(to: ContinuousClock().now)
     #expect(elapsed >= .milliseconds(100))

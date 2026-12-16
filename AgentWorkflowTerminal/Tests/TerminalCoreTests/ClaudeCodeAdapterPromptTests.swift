@@ -25,6 +25,8 @@ struct ClaudeCodeAdapterPromptTests {
       "claude-2.1.348-quoted-prompts-in-reply",
       "claude-2.1.348-quoted-prompts-streaming",
       "claude-2.1.348-model-picker-below-quoted-question",
+      "claude-2.1.348-hooks-dialog-below-quoted-question",
+      "claude-2.1.348-add-dir-dialog-below-quoted-trust",
     ], [nil, 0.5] as [TimeInterval?]
   )
   func quotedPromptsDoNotRequireAttention(fileName: String, elapsed: TimeInterval?) throws {
@@ -105,6 +107,15 @@ struct ClaudeCodeAdapterPromptTests {
       """
     var screen = fixture.screen
     screen.insert(contentsOf: quotedQuestion + "\n", at: dialogStart.lowerBound)
+    try #require(screen != fixture.screen)
+    #expect(classify(fixture, elapsed: 2.0, screen: screen) == "permission")
+  }
+
+  @Test("質問の引用と plan 承認の間に完了行がある場合は Permission")
+  func planApprovalBelowQuotedQuestionAndCompletionIsPermission() throws {
+    let fixture = try loadFixture(named: "claude-2.1.348-plan-exit-below-quoted-question")
+    let screen = fixture.screen.replacingOccurrences(
+      of: #"(?m)^▔+$"#, with: "✻ Churned for 0s · done 5:20 PM", options: .regularExpression)
     try #require(screen != fixture.screen)
     #expect(classify(fixture, elapsed: 2.0, screen: screen) == "permission")
   }

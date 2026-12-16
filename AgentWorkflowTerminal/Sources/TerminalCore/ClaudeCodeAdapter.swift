@@ -98,18 +98,16 @@ public struct ClaudeCodeAdapter: AgentAdapter {
         guard !trimmedLines[index].isEmpty else { return false }
         return trimmedLines[max(bodyStartIndex, index - 2)...index]
           .filter { !$0.isEmpty }.joined(separator: " ").hasSuffix("esc to cancel")
-      }),
-      !hasInputPromptOrDone(lines[bodyStartIndex..<footerIndex]),
-      !hasInputPromptOrDone(lines[(footerIndex + 1)...])
+      })
     else { return false }
 
-    let body = trimmedLines[bodyStartIndex..<footerIndex]
-    // Issue #1042: plan 承認と picker の上辺には `▔` が使われる。
-    return !body.contains(where: { line in
-      guard let first = line.first, first == "─" || first == "▔" else { return false }
-      return line.allSatisfy { $0 == first }
-    })
-      && body.contains(where: {
+    let bodyRange = bodyStartIndex..<footerIndex
+    let followingLines = lines[(footerIndex + 1)...]
+    return !hasInputPromptOrDone(lines[bodyRange])
+      && !hasInputPromptOrDone(followingLines)
+      && !lines[bodyRange].contains(where: isRuleLine)
+      && !followingLines.contains(where: isRuleLine)
+      && trimmedLines[bodyRange].contains(where: {
         $0.range(of: #"^(?:❯ +)?\d+\. "#, options: .regularExpression) != nil
       })
   }
@@ -121,7 +119,16 @@ public struct ClaudeCodeAdapter: AgentAdapter {
         texts.contains { line.contains($0) }
       })
     else { return false }
-    return !hasInputPromptOrDone(lines.dropFirst(index + 1))
+    let followingLines = lines.dropFirst(index + 1)
+    return !hasInputPromptOrDone(followingLines)
+      && !followingLines.contains(where: isRuleLine)
+  }
+
+  // Issue #1042: `▔` はダイアログや picker の上辺で、それより上のプロンプト文言は本文の引用。
+  private static func isRuleLine(_ line: Substring) -> Bool {
+    let trimmed = line.trimmingCharacters(in: .whitespaces)
+    guard let first = trimmed.first, first == "─" || first == "▔" else { return false }
+    return trimmed.allSatisfy { $0 == first }
   }
 
   private static func hasInputPromptOrDone(_ lines: ArraySlice<Substring>) -> Bool {

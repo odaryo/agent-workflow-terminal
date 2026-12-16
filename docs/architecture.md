@@ -1859,9 +1859,11 @@ AskUserQuestionの操作案内は形ごとに違い(`enter to select`・`enter t
 `enter to confirm · esc to cancel`はtrust promptやplan承認と同じ文言なので、全形に共通する列2の見出し
 (`  Ask · <header>`、複数問では`  Ask  <header>   …   Submit`)を使う。見出しより下に`esc to cancel`で
 終わる操作案内(2行以上に割れたものはつないで見る)と選択肢の行(`❯ 1. `・`2. `)があり、見出しと操作案内の
-間に`─`や`▔`だけの行(許可・plan承認・pickerの上辺)も入力欄も完了行も無く、操作案内より下に入力欄も
+間にも操作案内より下にも`─`や`▔`だけの行(許可・plan承認・ダイアログ・pickerの上辺)も入力欄も
 完了行も無いときにQuestionとする。質問文が`Would you like to proceed?`や`Do you want to …`でも
-Questionにするため、この判定は許可とplan承認より先に行う。
+Questionにするため、この判定は許可とplan承認より先に行う。上のPermission文言と旧版のQuestion文言も、
+該当文言を含む最後の行より下に`─`や`▔`だけの行があれば判断待ちとしない(その上の文言は、後から開いた
+ダイアログやpickerの上にある本文の引用である)。
 
 Codexは前後の空白を除いた行で比較し、`1. Trust and continue`または`› 1. Trust and continue`に
 完全一致する最後の行より下に、`› `で始まり`› <数字>. `で始まらない行も、`Worked for `で始まる行も

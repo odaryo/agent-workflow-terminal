@@ -1,0 +1,20 @@
+{
+  "expectedState": "unknown",
+  "acceptableStates": [
+    "unknown"
+  ],
+  "note": "応答本文に `Ask · Color`・選択肢・質問の操作案内を列 2 で引用している最中 (完了行は無い) に `/hooks` を開いた。ダイアログは `▔` の上辺で始まり、操作案内は `enter to view · esc to close` で `esc to cancel` で終わらない。 Issue #1042 の2回目のレビューで、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1042` に置き換えた (plain と styled の両方)。pane title と processNames は採っていない。processNames は adapter の最小の検出対象を入れた。判断待ちではない。",
+  "source": "claude-2.1.348-hooks-dialog-below-quoted-question (#1042 の2回目のレビューの採取 f2/mid-hooks)",
+  "paneTitle": "",
+  "agentVersion": "2.1.348 (Claude Code)",
+  "tmuxVersion": "tmux 3.8",
+  "os": "macOS 27.0.1 (26A434) arm64",
+  "capturedAt": "2026-12-16",
+  "processNames": [
+    "claude"
+  ],
+  "captureCommand": "tmux -L <隔離 socket> capture-pane -p / capture-pane -e -p (幅 160)",
+  "secondsSinceScreenChange": 2.0,
+  "screen": "\n ▐▛███▛█   Claude Code v2.1.348\n▝▜██████▀  Opus 5.5 · API Usage Billing\n ▝▝   ▝▝   /private/tmp/awt1042/work\n\n▎ Auto mode is now Claude Code's default permission mode.\n▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and prompt injection before executing, runs the\n▎ ones it assesses as lower-risk, and blocks the rest.\n▎ https://code.claude.com/docs/en/permission-modes\n\n❯ /clear\n\n❯ QUOTESLOW2: show.\n\n⏺ Here is the screen you asked about:\n\n  Ask · Color\n\n  Which color do you prefer?\n\n  ❯ 1. Red\n\n  2. Blue\n\n  ↑/↓ to navigate · enter to select · esc to cancel\n\n\n\n\n\n\n▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔\n  Hooks\n  no hooks yet\n\n  This menu is read-only. To add or change a hook, edit settings.json or ask Claude. Learn more\n\n  ❯ All events\n\n  enter to view · esc to close\n",
+  "styledScreen": "\n\u001b[38;5;174m ▐\u001b[48;5;16m▛███▛█\u001b[39m\u001b[49m   \u001b[1mClaude Code\u001b[0m \u001b[38;5;248mv2.1.348\u001b[39m\n\u001b[38;5;174m▝▜\u001b[48;5;16m█████\u001b[49m█▀\u001b[39m  \u001b[38;5;248mOpus 5.5 · API Usage Billing\u001b[39m\n\u001b[38;5;174m ▝▝   ▝▝ \u001b[39m  \u001b[38;5;248m/private/tmp/awt1042/work\u001b[39m\n\n\u001b[38;5;174m▎\u001b[39m \u001b[1mAuto mode is now Claude Code's default permission mode.\u001b[0m\n\u001b[38;5;174m▎\u001b[39m \u001b[38;5;248mAuto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and prompt injection before executing, runs the\n\u001b[38;5;174m▎\u001b[39m \u001b[38;5;248mones it assesses as lower-risk, and blocks the rest.\u001b[39m\n\u001b[38;5;174m▎\u001b[39m \u001b[38;5;248m\u001b]8;id=awvmy8;https://code.claude.com/docs/en/permission-modes\u001b\\https://code.claude.com/docs/en/permission-modes\u001b[39m\u001b]8;;\u001b\\\n\n\u001b[38;5;248m\u001b[48;5;236m❯\u001b[39m \u001b[38;5;231m/clear\u001b[39m\n\n\u001b[38;5;248m❯ \u001b[38;5;231mQUOTESLOW2: show.\u001b[39m\n\u001b[49m\n\u001b[38;5;231m⏺\u001b[39m Here is the screen you asked about:\n\n  Ask · Color\n\n  Which color do you prefer?\n\n  ❯ 1. Red\n\n  2. Blue\n\n  ↑/↓ to navigate · enter to select · esc to cancel\n\n\n\n\n\n\n▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔\n  \u001b[1mHooks\u001b[0m\n  \u001b[38;5;248mno hooks yet\u001b[39m\n\n  \u001b[38;5;248mThis menu is read-only. To add or change a hook, edit settings.json or ask Claude. \u001b]8;id=1pj8vua;https://code.claude.com/docs/en/hooks\u001b\\Learn more\u001b[39m\u001b]8;;\u001b\\\n\n  \u001b[38;5;153m❯\u001b[39m \u001b[38;5;153mAll events\u001b[39m\n\n  \u001b[38;5;248menter to view · esc to close\u001b[39m\n"
+}

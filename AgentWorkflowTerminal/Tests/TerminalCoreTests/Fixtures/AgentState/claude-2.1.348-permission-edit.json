@@ -1,0 +1,21 @@
+{
+  "expectedState": "permission",
+  "acceptableStates": [
+    "permission"
+  ],
+  "note": "Edit の許可。`Do you want to make this edit to existing.txt?`。 Issue #1042 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1042` に置き換えた (plain と styled の両方)。pane title は採っていない。",
+  "source": "claude-2.1.348-permission-edit (#1042 の採取 frames/perm-edit)",
+  "paneTitle": "",
+  "agentVersion": "2.1.348 (Claude Code)",
+  "tmuxVersion": "tmux 3.8",
+  "os": "macOS 27.0.1 (26A434) arm64",
+  "capturedAt": "2026-12-16",
+  "processNames": [
+    "claude",
+    "caffeinate"
+  ],
+  "captureCommand": "tmux -L <隔離 socket> capture-pane -p / capture-pane -e -p (160x40)",
+  "secondsSinceScreenChange": 2.0,
+  "screen": "\n\n❯ ASKQMULTI: ask me a multi-select question.\n\n⏺ Answered Claude's questions:\n  ⎿  · Which fruits do you like? → Apple\n\n⏺ OK.\n\n✻ Churned for 0s · done 4:48 PM\n\n❯ WRITENEW: create notes.txt.\n\n⏺ Write(notes.txt)\n  ⎿  Wrote 1 line to notes.txt\n      1 hello\n\n⏺ OK.\n\n✻ Crunched for 0s · done 4:49 PM\n\n❯ EDITOLD: edit existing.txt.\n\n⏺ Update(existing.txt)\n\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n Edit file\n existing.txt\n\n╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌\n 1 -alpha\n 1 +beta\n╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌\n\n Do you want to make this edit to existing.txt?\n ❯ 1. Yes\n   2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab)\n   3. No\n\n tab to amend · esc to cancel\n",
+  "styledScreen": "\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231mASKQMULTI: ask me a multi-select question.\u001b[39m\n\n\u001b[38;5;248m\u001b[49m⏺\u001b[39m Answered Claude's questions:\n\u001b[38;5;248m  ⎿  · Which fruits do you like? → Apple\u001b[39m\n\n\u001b[38;5;231m⏺\u001b[39m OK.\n\n\u001b[38;5;248m✻\u001b[39m \u001b[38;5;248mChurned for 0s · done 4:48 PM\u001b[39m\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231mWRITENEW: create notes.txt.\u001b[39m\n\n\u001b[38;5;114m\u001b[49m⏺\u001b[39m \u001b[1mWrite\u001b[0m(notes.txt)\n\u001b[38;5;248m  ⎿  \u001b[39mWrote \u001b[1m1\u001b[0m line to \u001b[1mnotes.txt\u001b[0m\n     \u001b[2m 1 \u001b[0mhello\n\n\u001b[38;5;231m⏺\u001b[39m OK.\n\n\u001b[38;5;248m✻\u001b[39m \u001b[38;5;248mCrunched for 0s · done 4:49 PM\u001b[39m\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231mEDITOLD: edit existing.txt.\u001b[39m\n\n\u001b[38;5;248m\u001b[49m⏺\u001b[39m \u001b[1mUpdate\u001b[0m(existing.txt)\n\n\u001b[38;5;153m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m \u001b[1m\u001b[38;5;153mEdit file\u001b[0m\n \u001b[38;5;248mexisting.txt\u001b[39m\n\n\u001b[38;5;239m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌\n\u001b[38;5;167m\u001b[48;5;52m 1 -\u001b[38;5;231malpha\n\u001b[38;5;77m\u001b[48;5;22m 1 +\u001b[38;5;231mbeta\n\u001b[38;5;239m\u001b[49m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌\n\n\u001b[39m Do you want to make this edit to \u001b[1mexisting.txt\u001b[0m?\n \u001b[38;5;153m❯\u001b[39m \u001b[38;5;248m1. \u001b[38;5;153mYes\u001b[39m\n   \u001b[38;5;248m2. \u001b[39mYes, and switch to \u001b[1maccept edits (auto-approve file edits and common file commands)\u001b[0m for this session \u001b[1m(shift+tab)\u001b[0m\n   \u001b[38;5;248m3. \u001b[39mNo\n\n \u001b[38;5;248mtab to amend · esc to cancel\u001b[39m\n"
+}

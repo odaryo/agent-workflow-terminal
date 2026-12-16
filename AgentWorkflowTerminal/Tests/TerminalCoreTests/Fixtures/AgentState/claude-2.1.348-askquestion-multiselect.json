@@ -1,0 +1,21 @@
+{
+  "expectedState": "question",
+  "acceptableStates": [
+    "question"
+  ],
+  "note": "multiSelect の AskUserQuestion。操作案内は `↑/↓ to navigate · space to toggle · esc to cancel` で、`enter to` を含まない。 Issue #1042 で、本物の claude 2.1.348 を一時的な HOME と CLAUDE_CONFIG_DIR、ローカルの偽 API につなぎ、隔離 tmux server (`-L`) で採取した。パスは `/private/tmp/awt1042` に置き換えた (plain と styled の両方)。pane title は採っていない。",
+  "source": "claude-2.1.348-askquestion-multiselect (#1042 の採取 frames/askq-multi)",
+  "paneTitle": "",
+  "agentVersion": "2.1.348 (Claude Code)",
+  "tmuxVersion": "tmux 3.8",
+  "os": "macOS 27.0.1 (26A434) arm64",
+  "capturedAt": "2026-12-16",
+  "processNames": [
+    "claude",
+    "caffeinate"
+  ],
+  "captureCommand": "tmux -L <隔離 socket> capture-pane -p / capture-pane -e -p (160x40)",
+  "secondsSinceScreenChange": 2.0,
+  "screen": "\n⏺ OK.\n\n✻ Baked for 0s · done 4:47 PM\n\n❯ ASKQONE: ask me one question.\n\n⏺ Answered Claude's questions:\n  ⎿  · Which color do you prefer? → green\n\n⏺ OK.\n\n✻ Cogitated for 0s · done 4:48 PM\n\n❯ ASKQTWO: ask me two questions.\n\n⏺ Answered Claude's questions:\n  ⎿  · Which color do you prefer? → Red\n     · Which size do you prefer? → Small\n\n⏺ OK.\n\n✻ Brewed for 0s · done 4:48 PM\n\n❯ ASKQMULTI: ask me a multi-select question.\n\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Ask · Fruits\n\n  Which fruits do you like?\n  ❯ 1. [ ] Apple\n           red\n    2. [ ] Banana\n           yellow\n    3. [ ] Grape\n           purple\n    4. [ ] Type something else\n       Submit\n\n  ↑/↓ to navigate · space to toggle · esc to cancel\n",
+  "styledScreen": "\n\u001b[38;5;231m⏺\u001b[39m OK.\n\n\u001b[38;5;248m✻\u001b[39m \u001b[38;5;248mBaked for 0s · done 4:47 PM\u001b[39m\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231mASKQONE: ask me one question.\u001b[39m\n\n\u001b[38;5;248m\u001b[49m⏺\u001b[39m Answered Claude's questions:\n\u001b[38;5;248m  ⎿  · Which color do you prefer? → green\u001b[39m\n\n\u001b[38;5;231m⏺\u001b[39m OK.\n\n\u001b[38;5;248m✻\u001b[39m \u001b[38;5;248mCogitated for 0s · done 4:48 PM\u001b[39m\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231mASKQTWO: ask me two questions.\u001b[39m\n\n\u001b[38;5;248m\u001b[49m⏺\u001b[39m Answered Claude's questions:\n\u001b[38;5;248m  ⎿  · Which color do you prefer? → Red\u001b[39m\n     \u001b[38;5;248m· Which size do you prefer? → Small\n\n\u001b[38;5;231m⏺\u001b[39m OK.\n\n\u001b[38;5;248m✻\u001b[39m \u001b[38;5;248mBrewed for 0s · done 4:48 PM\u001b[39m\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231mASKQMULTI: ask me a multi-select question.\u001b[39m\n\u001b[49m\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  \u001b[1mAsk\u001b[0m\u001b[38;5;248m · \u001b[39mFruits\n\n  Which fruits do you like?\n  \u001b[38;5;153m❯\u001b[39m \u001b[38;5;248m1.\u001b[39m [ ] \u001b[38;5;153mApple\u001b[39m\n           \u001b[38;5;248mred\u001b[39m\n    \u001b[38;5;248m2.\u001b[39m [ ] Banana\n           \u001b[38;5;248myellow\u001b[39m\n    \u001b[38;5;248m3.\u001b[39m [ ] Grape\n           \u001b[38;5;248mpurple\u001b[39m\n    \u001b[38;5;248m4. \u001b[39m[ ] \u001b[38;5;248mType something else\u001b[39m\n       \u001b[1mSubmit\u001b[0m\n\n  \u001b[38;5;248m↑/↓ to navigate · space to toggle · esc to cancel\u001b[39m\n"
+}

@@ -1,0 +1,107 @@
+import Foundation
+import TerminalCore
+import Testing
+
+@Suite("Claude Code 2.1.348 の質問と許可 (Issue #1042)")
+struct ClaudeCodeAdapterPromptTests {
+  private let navigationLine = "  ↑/↓ to navigate · enter to select · esc to cancel\n"
+
+  @Test(
+    "質問と許可は初回観測・画面変化直後も検出する",
+    arguments: [nil, 0.5] as [TimeInterval?]
+  )
+  func promptsAreDetectedBeforeScreenSettles(elapsed: TimeInterval?) throws {
+    let fixtures = try AgentStateFixture.load(prefix: "claude-2.1.348-")
+    for fixture in fixtures
+    where fixture.expectedState == "question" || fixture.expectedState == "permission" {
+      let state = classify(fixture, elapsed: elapsed)
+      #expect(state == fixture.expectedState, Comment(rawValue: fixture.fileName))
+    }
+  }
+
+  @Test(
+    "応答本文の引用は初回観測・画面変化直後も判断待ちにしない",
+    arguments: [
+      "claude-2.1.348-quoted-prompts-in-reply",
+      "claude-2.1.348-quoted-prompts-streaming",
+    ], [nil, 0.5] as [TimeInterval?]
+  )
+  func quotedPromptsDoNotRequireAttention(fileName: String, elapsed: TimeInterval?) throws {
+    let fixture = try loadFixture(named: fileName)
+    let state = classify(fixture, elapsed: elapsed)
+    #expect(state != "question")
+    #expect(state != "permission")
+  }
+
+  @Test(
+    "§12.8 trust prompt は Yes にカーソルがある場合も初回観測・画面変化直後に Permission",
+    arguments: [nil, 0.0] as [TimeInterval?]
+  )
+  func trustPromptWithYesSelectedIsPermission(elapsed: TimeInterval?) throws {
+    let fixture = try loadFixture(named: "claude-2.1.348-trust-prompt")
+    let clearedScreen = fixture.screen.replacingOccurrences(
+      of: " ❯ No, exit\n", with: "   No, exit\n")
+    try #require(clearedScreen != fixture.screen)
+    let selectedScreen = clearedScreen.replacingOccurrences(
+      of: "   Yes, I trust this folder\n", with: " ❯ Yes, I trust this folder\n")
+    try #require(selectedScreen != clearedScreen)
+    #expect(classify(fixture, elapsed: elapsed, screen: selectedScreen) == "permission")
+  }
+
+  @Test("質問の引用に完了行と入力欄が続く場合は判断待ちにしない (Issue #645)")
+  func questionAboveCompletionAndInputDoesNotRequireAttention() throws {
+    let fixture = try loadFixture(named: "claude-2.1.348-askquestion")
+    let separator = String(repeating: "─", count: 160)
+    let completion = ["✻ Churned for 0s · done 4:51 PM", "", separator, "❯\u{00A0}", separator, ""]
+      .joined(separator: "\n")
+    let screen = fixture.screen.replacingOccurrences(
+      of: navigationLine, with: navigationLine + completion)
+    try #require(screen != fixture.screen)
+    let state = classify(fixture, elapsed: 2.0, screen: screen)
+    #expect(state != "question")
+    #expect(state != "permission")
+  }
+
+  @Test("操作案内の無い質問の見出しは Question にしない")
+  func questionWithoutNavigationIsNotQuestion() throws {
+    let fixture = try loadFixture(named: "claude-2.1.348-askquestion")
+    let screen = fixture.screen.replacingOccurrences(of: navigationLine, with: "")
+    try #require(screen != fixture.screen)
+    #expect(classify(fixture, elapsed: 2.0, screen: screen) != "question")
+  }
+
+  @Test("質問を引用した本文の下に Bash の許可画面がある場合は Permission")
+  func permissionBelowQuotedQuestionIsPermission() throws {
+    let fixture = try loadFixture(named: "claude-2.1.348-permission-bash")
+    let dialogStart = try #require(
+      fixture.screen.range(of: #"(?m)^─+\n Bash command\n"#, options: .regularExpression))
+    let quotedQuestion = """
+        Ask · Color
+
+        Which color do you prefer?
+        ❯ 1. Red
+          2. Blue
+      """
+    var screen = fixture.screen
+    screen.insert(contentsOf: quotedQuestion + "\n", at: dialogStart.lowerBound)
+    try #require(screen != fixture.screen)
+    #expect(classify(fixture, elapsed: 2.0, screen: screen) == "permission")
+  }
+
+  private func loadFixture(named fileName: String) throws -> AgentStateFixture {
+    let fixtures = try AgentStateFixture.load(prefix: fileName)
+    return try #require(fixtures.first { $0.fileName == fileName })
+  }
+
+  private func classify(
+    _ fixture: AgentStateFixture, elapsed: TimeInterval?, screen: String? = nil
+  ) -> String {
+    let signals = AgentSignals(
+      paneTitle: fixture.paneTitle, screenText: screen ?? fixture.screen,
+      styledScreenText: screen == nil ? fixture.styledScreen : nil,
+      secondsSinceScreenChange: elapsed, hasObservedScreenChange: true, observedAt: .distantPast
+    )
+    return fixtureState(
+      of: ClaudeCodeAdapter().classify(signals: signals, liveness: fixture.liveness))
+  }
+}

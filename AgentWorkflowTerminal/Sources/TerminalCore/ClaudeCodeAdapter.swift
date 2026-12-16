@@ -1,7 +1,7 @@
 import Foundation
 
-/// Claude Code 2.1.259 / 2.1.319 の画面と出力活動の実測だけを使う
-/// (Spikes/gate3/README.md §3、§6.1、§11)。title は状態信号として使わない。
+/// Claude Code 2.1.259 / 2.1.263 / 2.1.319 / 2.1.348 の画面と出力活動の実測だけを使う
+/// (Spikes/gate3/README.md §3、§6.1、§11、Issue #1042)。title は状態信号として使わない。
 public struct ClaudeCodeAdapter: AgentAdapter {
   // Gate 3 §3.4 の working p90 は 1.01 秒。2 秒へ緩めると permission を working に
   // 倒すため、実測表で危険側の誤判定が 0 の 1.0 秒を境界にする。
@@ -55,13 +55,16 @@ public struct ClaudeCodeAdapter: AgentAdapter {
 
   private static func promptState(_ screen: String) -> AgentState? {
     let lines = screen.split(separator: "\n", omittingEmptySubsequences: false)
+    if hasAskQuestionPrompt(in: lines) {
+      return .question
+    }
     if screen.contains("Do you want to ") || screen.contains("Esc to cancel · Tab to amend")
       || hasTrustPrompt(screen),
       hasActivePrompt(
         in: lines,
         containing: [
           "Do you want to ", "Esc to cancel · Tab to amend", "Enter to confirm · Esc to cancel",
-          "Yes, I trust this folder",
+          "enter to confirm · esc to cancel", "Yes, I trust this folder",
           "Claude Code'll be able to read, edit, and execute files here.",
         ])
     {
@@ -76,6 +79,29 @@ public struct ClaudeCodeAdapter: AgentAdapter {
       return .permission
     }
     return nil
+  }
+
+  // Issue #1042: trust と同じ操作案内が出るため Ask の見出しを使う。
+  // plan mode では区切りとの間に Planning: 行が入る。
+  private static func hasAskQuestionPrompt(in lines: [Substring]) -> Bool {
+    guard
+      let headingIndex = lines.lastIndex(where: {
+        $0.range(of: #"^  Ask(?: · \S|  +\S)"#, options: .regularExpression) != nil
+      }),
+      let footerIndex = lines[(headingIndex + 1)...].lastIndex(where: {
+        $0.trimmingCharacters(in: .whitespaces).hasSuffix("esc to cancel")
+      }),
+      !hasInputPromptOrDone(lines[(footerIndex + 1)...])
+    else { return false }
+
+    let body = lines[(headingIndex + 1)..<footerIndex].map {
+      $0.trimmingCharacters(in: .whitespaces)
+    }
+    // 応答本文の引用と後続の許可画面を一つの質問として拾わないよう、区切りで除外する。
+    return !body.contains(where: { !$0.isEmpty && $0.allSatisfy { $0 == "─" } })
+      && body.contains(where: {
+        $0.range(of: #"^(?:❯ +)?\d+\. "#, options: .regularExpression) != nil
+      })
   }
 
   // Issue #645、設計書 §12.6・§12.8: 応答本文にも確認画面の文言が引用されるため、文言だけでは判断待ちにしない。
@@ -99,7 +125,9 @@ public struct ClaudeCodeAdapter: AgentAdapter {
   // 画面変化による Working より優先する。文中の部分一致を避け、採取した行に限定する。
   private static func hasTrustPrompt(_ screen: String) -> Bool {
     let lines = screen.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
-    return lines.contains("Enter to confirm · Esc to cancel")
+    return
+      (lines.contains("Enter to confirm · Esc to cancel")
+      || lines.contains("enter to confirm · esc to cancel"))
       && (lines.contains("Yes, I trust this folder")
         || lines.contains("❯ Yes, I trust this folder")
         || lines.contains("Claude Code'll be able to read, edit, and execute files here."))

@@ -160,17 +160,38 @@ struct ClaudeCodeAdapterPromptTests {
     #expect(state != "permission")
   }
 
-  @Test("見出しが画面外の質問に入力欄が続く場合は判断待ちにしない (Issue #645)")
+  @Test("見出しが画面外の質問の省略行の直前に入力欄がある場合は判断待ちにしない (Issue #645)")
   func overflowQuestionAboveInputDoesNotRequireAttention() throws {
     let fixture = try loadFixture(named: overflowQuestionFixture)
+    let marker = try #require(fixture.screen.range(of: overflowMarkerLine))
     let separator = String(repeating: "─", count: 80)
     let input = [separator, "❯\u{00A0}", separator, ""].joined(separator: "\n")
-    let screen = fixture.screen.replacingOccurrences(
-      of: navigationLine, with: navigationLine + input)
+    var screen = fixture.screen
+    screen.insert(contentsOf: input, at: marker.lowerBound)
     try #require(screen != fixture.screen)
     let state = classify(fixture, elapsed: 2.0, screen: screen)
     #expect(state != "question")
     #expect(state != "permission")
+  }
+
+  @Test("見出しが画面外の質問で操作案内の字下げが揃わなければ判断待ちにしない (Issue #1045)")
+  func overflowQuestionWithMisalignedFooterDoesNotRequireAttention() throws {
+    let fixture = try loadFixture(named: "claude-2.1.348-askquestion-overflow-typed-40x12")
+    let screen = fixture.screen.replacingOccurrences(
+      of: "\n  Vim · esc to cancel\n", with: "\n Vim · esc to cancel\n")
+    try #require(screen != fixture.screen)
+    let state = classify(fixture, elapsed: 2.0, screen: screen)
+    #expect(state != "question")
+    #expect(state != "permission")
+  }
+
+  @Test("見出しが画面外の質問で操作案内が esc to cancel で終わらなければ Question にしない (Issue #1045)")
+  func overflowQuestionWithoutCancelSuffixIsNotQuestion() throws {
+    let fixture = try loadFixture(named: overflowQuestionFixture)
+    let screen = fixture.screen.replacingOccurrences(
+      of: navigationLine, with: "  ↑/↓ to navigate · enter to select\n")
+    try #require(screen != fixture.screen)
+    #expect(classify(fixture, elapsed: 2.0, screen: screen) != "question")
   }
 
   @Test(
@@ -198,12 +219,15 @@ struct ClaudeCodeAdapterPromptTests {
     #expect(classify(fixture, elapsed: 2.0, screen: screen) != "question")
   }
 
-  @Test("見出しが画面外の Bash 許可に入力欄が続く場合は Permission にしない (Issue #645)")
+  @Test("見出しが画面外の Bash 許可の省略行の直前に入力欄がある場合は Permission にしない (Issue #645)")
   func overflowPermissionAboveInputIsNotPermission() throws {
     let fixture = try loadFixture(named: "claude-2.1.348-permission-overflow-bash-26x12")
+    let marker = try #require(
+      fixture.screen.range(of: #"(?m)^ ↑ \d+ more lines\n"#, options: .regularExpression))
     let separator = String(repeating: "─", count: 26)
     let input = [separator, "❯\u{00A0}", separator, ""].joined(separator: "\n")
-    let screen = fixture.screen.replacingOccurrences(of: "\n cancel\n", with: "\n cancel\n" + input)
+    var screen = fixture.screen
+    screen.insert(contentsOf: input, at: marker.lowerBound)
     try #require(screen != fixture.screen)
     #expect(classify(fixture, elapsed: 2.0, screen: screen) != "permission")
   }

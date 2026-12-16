@@ -32,20 +32,26 @@ struct ProcessRunnerTruncationTests {
         environment: [:], timeout: .seconds(2), outputLimit: limit)
       let expected = String(String(repeating: "0123456789\n", count: 6_000).prefix(limit))
       // stdout 同士を #expect で比べると、失敗の行が約 143 KB になり GitHub のジョブログから
-      // その後ろが消える (#1006)。長さと一致の真偽に分けて、行を短く保つ。
-      if case .truncated(let stdout, let stderr, let truncatedAt) = output {
+      // その後ろが消える (#1006)。#expect は式に現れた String の値を丸ごと出すので、比べる値は
+      // 長さと真偽に束縛し、出力の中身は先頭だけを出す。
+      switch output {
+      case .truncated(let stdout, let stderr, let truncatedAt):
         #expect(truncatedAt == limit)
-        #expect(stderr.isEmpty)
+        let stderrIsEmpty = stderr.isEmpty
+        #expect(stderrIsEmpty, "stderr の先頭: \(stderr.prefix(80))")
         let stdoutByteCount = stdout.utf8.count
         let expectedByteCount = expected.utf8.count
         #expect(stdoutByteCount == expectedByteCount)
         let stdoutMatchesPrefix = stdout == expected
         #expect(stdoutMatchesPrefix)
-      } else {
-        Issue.record("打ち切られずに完了した")
+      case .completed(let result):
+        let stdoutBytes = result.stdout.utf8.count
+        let stderrBytes = result.stderr.utf8.count
+        Issue.record(
+          "打ち切られずに完了した: exitCode=\(result.exitCode) stdout=\(stdoutBytes)B stderr=\(stderrBytes)B")
       }
     } catch {
-      Issue.record("打ち切り結果の代わりにエラー: \(error)")
+      Issue.record("打ち切り結果の代わりにエラー: \(String(describing: error).prefix(200))")
     }
     let elapsed = start.duration(to: ContinuousClock().now)
     #expect(elapsed >= .milliseconds(100))
